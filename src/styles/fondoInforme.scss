@@ -1,0 +1,82 @@
+// =============================================================================
+//  fondoInforme.scss — Estilos de la hoja del informe en HTML (FondoInforme.jsx)
+// =============================================================================
+//
+//  La hoja ocupa el mismo lugar que la imagen de fondo de antes: 700 px de
+//  ancho con un borde negro de 1 px y 10 px de margen arriba y abajo. Adentro,
+//  todo se dibuja en las unidades del dibujo original (un A4 en puntos,
+//  595,28 x 841,89) y se escala a 698 px de ancho (700 menos el borde).
+// =============================================================================
+
+// Roboto Medium: la usan el título de la franja azul y los nombres de los ejes.
+// (Roboto, RobotoBold y RobotoBlack ya están en style.scss e informeStyle.scss.)
+@font-face {
+	font-family: 'RobotoMedium';
+	src: local('Roboto Medium'), url(../assets/Roboto-Medium.ttf) format('truetype');
+}
+
+.fondo-informe {
+	position: relative;
+	// En línea, como la imagen de antes: así el margen de arriba no se junta
+	// con el del contenedor (pasa con los bloques) y la hoja queda exactamente
+	// donde estaba la imagen, debajo de los valores que van encima.
+	display: inline-block;
+	vertical-align: baseline;
+	width: 700px;
+	height: 989.16px; // 987,16 de dibujo + 2 de borde, como la imagen de antes
+	margin: 10px 0;
+	border: solid black 1px;
+	background-color: white;
+	overflow: hidden;
+
+	// El lienzo, en unidades del dibujo original, escalado a 698 px de ancho.
+	.fi-lienzo {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 595.28px;
+		height: 841.89px;
+		transform: scale(calc(698 / 595.28));
+		transform-origin: 0 0;
+	}
+
+	// Cada pieza va en su lugar exacto (posición absoluta).
+	.fi-caja,
+	.fi-texto {
+		position: absolute;
+		box-sizing: border-box;
+	}
+
+	.fi-texto {
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	// Textos verticales: IZQUIERDO se lee de abajo hacia arriba y DERECHO, de
+	// arriba hacia abajo (como en el dibujo original).
+	.fi-girado-arriba {
+		transform: rotate(-90deg);
+		transform-origin: 0 0;
+	}
+	.fi-girado-abajo {
+		transform: rotate(90deg);
+		transform-origin: 0 0;
+	}
+
+	// informeStyle.scss le da posición fija y un recuadro a todo <span> dentro
+	// del informe (son los cuadraditos de las calificaciones). Acá adentro, un
+	// <span> es solo una parte de un texto.
+	.fi-texto span {
+		position: static;
+		display: inline;
+		width: auto;
+		height: auto;
+		border: none;
+		border-radius: 0;
+		font-size: inherit;
+	}
+
+	.fi-negrita {
+		font-family: 'RobotoBold';
+	}
+}
