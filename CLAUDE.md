@@ -163,7 +163,7 @@ vehículos**.
   - La alineación sigue diciendo "ALINEACIÓN TRASERA". Si Juan la quiere
     distinta, preguntar.
 
-**Rama de integración: `informe-html`.**
+**Rama de integración: `informe-html`.** Terminado: pasó a `main` con el PR #31 y se publicó el 11/12/2026.
 
 | Paso | Qué hizo | PR |
 |---|---|---|
@@ -172,17 +172,15 @@ vehículos**.
 | 2b | Hoja de la moto | #26 |
 | 3 | Leyenda de transporte de pasajeros | #27 |
 | 4 | 3 ejes | #28 |
-| 5 | Recuadro de paso por la línea (rama `informe-html-paso-linea`) | PR pendiente de crear al 11/12 |
+| 5 | Recuadro de paso por la línea y este `CLAUDE.md` | #29 y #30 |
 
 ## 7. Pendientes (al 11/12/2026)
 
-1. Mergear el paso 5 en `informe-html`, después `informe-html` en `main`, y
-   publicar con `npm run deploy` desde `main`.
-2. Que Juan pruebe una impresión real del informe nuevo.
-3. Segunda revisión: esperar la respuesta de CVA sobre el código 16002.
-4. Decidir si un 0 en la suspensión cuenta como "no se midió". En camiones
+1. Que Juan pruebe una impresión real del informe nuevo.
+2. Segunda revisión: esperar la respuesta de CVA sobre el código 16002.
+3. Decidir si un 0 en la suspensión cuenta como "no se midió". En camiones
    la suspensión puede venir en 0 y hoy da "Ambos amortiguadores …
    defectuosos" (Moderado).
-5. Ofrecidos a Juan, sin respuesta:
+4. Ofrecidos a Juan, sin respuesta:
    - que el deploy se haga solo al mergear;
    - borrar las ramas viejas ya mergeadas.
