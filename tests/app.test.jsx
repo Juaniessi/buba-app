@@ -1082,3 +1082,23 @@ describe('arrastrar y soltar', () => {
 		expect(app.querySelectorAll('.soltar-aca')).toHaveLength(0);
 	});
 });
+
+describe('rayas de los casilleros', () => {
+	// Van en píxeles enteros, fuera del lienzo escalado (ver RayasDeCasilleros
+	// en FondoInforme.jsx): una por casillero de cada hoja.
+	test.each([
+		['Auto', 'KMX-653.txt', 'KMX-653', 49],
+		['Camion', 'SFF-7733.txt', 'SFF-7733', 59],
+		['Moto', 'VCW-112.txt', 'VCW-112', 25],
+	])('%s: %i rayas', async (tipo, archivo, patente, cantidad) => {
+		const app = abrirApp();
+		elegir(app, tipo);
+		await cargarTxt(app, archivo, patente);
+		const rayas = app.querySelectorAll('.fondo-informe .fi-raya');
+		expect(rayas).toHaveLength(cantidad);
+		for (const raya of rayas) {
+			expect(Number.isInteger(parseFloat(raya.style.left))).toBe(true);
+			expect(Number.isInteger(parseFloat(raya.style.top))).toBe(true);
+		}
+	});
+});

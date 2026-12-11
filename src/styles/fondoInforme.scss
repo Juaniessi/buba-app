@@ -45,6 +45,13 @@
 		object-fit: cover;
 	}
 
+	// Rayas de los casilleros: en píxeles enteros, fuera del lienzo escalado
+	// (ver RayasDeCasilleros en FondoInforme.jsx).
+	.fi-raya {
+		position: absolute;
+		height: 1px;
+	}
+
 	// Cada pieza va en su lugar exacto (posición absoluta).
 	.fi-caja,
 	.fi-texto {

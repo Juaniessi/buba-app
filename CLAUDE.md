@@ -172,6 +172,13 @@ vehículos**.
   alto de la franja azul (`RECUADRO_FOTO` en `FondoInforme.jsx`). Antes era
   4:3 y bajaba hasta el renglón de la patente. La foto va dentro de la hoja
   y lo llena; sin foto dice "Foto del vehículo".
+- **Rayas de los casilleros** (desde el 11/12/2026): van **fuera del lienzo
+  escalado, en píxeles enteros** (`RayasDeCasilleros` en `FondoInforme.jsx`).
+  Dentro del lienzo medían 0,6 px y el navegador a veces no las dibujaba.
+  Son grises (50 %), de 1 px, y van **2 px debajo de la línea de base del
+  número**; las calificaciones (A, L, M, G) quedan **1 px por encima de la
+  raya** (`p > span` en `informeStyle.scss`). Si se mueve un valor, hay que
+  mover su línea de base en `BASE_DE`.
 - Las posiciones se midieron sobre el SVG viejo con `getBoundingClientRect`.
   `getBBox` no sirve, porque ignora el `transform` del propio elemento.
 - **3 ejes**:
