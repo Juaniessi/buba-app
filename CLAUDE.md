@@ -1,0 +1,188 @@
+# buba-app — lo que tiene que saber un Claude que recién llega
+
+Claude lee este archivo solo al abrir una sesión en esta carpeta. Viaja con el
+repo, así que vale igual en cualquier PC. **Es la memoria del proyecto:** si
+algo cambia (una regla, una decisión, un pendiente), se actualiza acá en el
+mismo cambio, no en la memoria local de Claude, que queda en una sola PC.
+
+Última actualización: 11/12/2026.
+
+---
+
+## 1. Qué es
+
+Una página web de **Bubatec** (planta de RTO, revisión técnica obligatoria, en
+Guaymallén, Mendoza). Juan la escribió cuando estaba aprendiendo a programar.
+
+1. El operador elige el tipo de vehículo y carga el **.txt** que devuelve la
+   línea de revisión (equipos de CVA) y la foto del vehículo.
+2. La app arma el **informe** listo para imprimir o guardar como PDF: los
+   valores medidos con su calificación (A apto, L leve, M moderado, G grave),
+   las observaciones, el resultado (Apto, Condicional, Rechazado) y la
+   vigencia.
+3. Arriba a la derecha muestra un resumen que **no se imprime** (pesos,
+   frenos, suspensión, paso por la línea).
+
+- Publicada en **https://juaniessi.github.io/buba-app/** (GitHub Pages, rama
+  `gh-pages`).
+- **Vite + React 18** desde el 16/11/2026 (antes era Create React App).
+- Tests con **Vitest**. Usan .txt reales de `tests/fixtures/`, con el nombre
+  de los operadores reemplazado.
+
+## 2. Cómo se trabaja (reglas que no se rompen)
+
+- **Todo en español**: los textos, los comentarios del código, los mensajes
+  a Juan. Cada archivo lleva un comentario de cabecera, y cada función su
+  JSDoc. Se explica el *porqué* en castellano llano: Juan quiere poder
+  entender el código después. Los mensajes de commit van en inglés.
+- **Nombres completos, nunca abreviados**, como quedaron establecidos.
+- **Ante la duda, preguntar.** Antes de proponer algo, preguntar si ya se
+  trabajó.
+- **Rama de integración.** Un proyecto grande se hace por pasos: un PR por
+  paso contra una rama de integración, y un solo merge a `main` al final.
+  **Fijarse siempre que la base del PR sea la rama de integración** (el
+  11/12 un PR fue a `main` por error).
+- **PRs sin `gh`.** No hay `gh` instalado y el navegador de Claude no tiene
+  sesión de GitHub. Se pushea la rama y se le da a Juan un link de
+  comparación con el título y la descripción ya cargados
+  (`https://github.com/Juaniessi/buba-app/compare/<base>...<rama>?expand=1&title=...&body=...`,
+  con `encodeURIComponent`). Juan crea y mergea el PR en su navegador.
+- **Credenciales.** No se guardan autorizaciones de GitHub en la PC: el repo
+  tiene `credential.credentialStore = none`. Cada push puede pedir
+  autorizar; si un push queda colgado, es eso.
+- **Deploy**: `npm run deploy` publica **la rama que esté abierta**, así que
+  solo desde `main` y después de `git pull`. Para confirmar que salió,
+  comparar el nombre de `assets/index-*.js` del sitio con el del build. Juan
+  a veces pide que lo corra Claude.
+- A Juan le cuestan los pasos por terminal: si tiene que hacer algo él,
+  darle los pasos **desde la web de GitHub**.
+- Archivos con contraseñas: nunca copiarlos a una carpeta que sincroniza con
+  la nube sin releerlos justo antes.
+- **Prettier** no tiene configuración en el repo: correrlo sin opciones pasa
+  todo a comillas dobles y espacios. El estilo del repo es **tabulaciones,
+  comillas simples, ancho 120** (`npx prettier --use-tabs --single-quote
+  --print-width 120`).
+
+Comandos: `npm start` (servidor en `http://localhost:3000/buba-app/`),
+`npm test`, `npm run build`, `npm run deploy`.
+
+## 3. Dónde está cada cosa
+
+| Archivo | Qué hace |
+|---|---|
+| `src/components/txt-navegator/fileAnalizer.js` | Lee el .txt y lo pasa a un objeto. |
+| `src/components/txt-navegator/constantCollections.js` | Código del .txt → nombre del dato. **Manda sobre la planilla de CVA.** |
+| `src/components/main/Main.jsx` | El formulario: tipo, resultado, vigencia, observaciones. |
+| `src/components/main/Report.jsx` | El informe: pone cada valor en su lugar sobre la hoja. |
+| `src/components/main/FondoInforme.jsx` + `textosInforme.js` + `src/styles/fondoInforme.scss` | La **hoja del informe en HTML** (ver punto 5). Todo texto fijo está en `textosInforme.js`. |
+| `src/components/main/evaluaciones.js` | Límites y calificación (A/L/M/G) de cada medición. |
+| `src/components/main/observacionesAutomaticas.js` | Las observaciones que salen solas de las mediciones. |
+| `src/components/main/observaciones.js`, `DefectList.jsx`, `hojas.js` | Lista de observaciones y reparto en hojas (si no entran en la hoja 1, sigue la hoja 2). |
+| `src/components/main/vigencia.js` | Fechas de vigencia. |
+| `src/components/main/tresEjes.js` | Detección de camión y colectivo de 3 ejes. |
+| `src/components/main/WeigthSum.jsx` + `pasoPorLaLinea.js` | Resumen de arriba a la derecha (no se imprime). |
+| `src/components/main/Referencias.jsx` | Pie con el significado de Leve, Moderado y Grave. |
+| `src/assets/informe-img/` | Logo y dibujos de los vehículos (ver su `LEEME.md`). |
+| `scripts/` | Generan los dibujos: `recortar-dibujos.mjs` y `vehiculos-3-ejes.mjs`. |
+
+## 4. Reglas de negocio ya acordadas con Juan
+
+**Observaciones automáticas** (desde el 16/11/2026):
+- Cuando una medición sale L, M o G, se agrega la frase de defecto que le
+  corresponde, con esa severidad. Cada fila dice si es automática o manual.
+  "Regenerar" rehace solo las automáticas.
+- Ovalidad, resistencia a la rodadura, luces auxiliares y alineación de
+  faros tienen frases propias, nuevas.
+- **Fuerza de frenado**: si las dos ruedas de un eje suman menos de 1 kN, va
+  la frase "no cumplen con la fuerza mínima requerida (1 kN)" como Moderado.
+  En motos nunca se agrega sola.
+- Diferencia de frenado: el Leve arranca en 10 adelante y 12 atrás y en el
+  freno de mano.
+- Luces: intensidad 0 = lámpara quemada. Las luces se evalúan **de a pares**:
+  una quemada es Leve, las dos es Moderado ("Ninguna luz … funciona").
+- **Tercer eje** (camión y colectivo de 3 ejes): mismas reglas y **mismas
+  frases que el eje trasero**. Si los dos ejes dan la misma frase, queda una
+  sola, con la severidad más grave.
+
+**Resultado automático**: un Grave → Rechazado; un Moderado → Condicional;
+si no, Apto. Si el operador elige el resultado a mano, pasa a manual.
+
+**Vigencia**:
+- Particular: 2 años, o 1 año según la antigüedad.
+- Casilla "Plataforma (Uber, Cabify, Maxim)": 1 año si es 0 km, 6 meses si
+  no (se elige a mano).
+- Transporte de pasajeros: 3 meses hasta 10 años de antigüedad, 2 meses si
+  es más viejo. Juan escribió "3 años / 2" y se tomó como meses, por los
+  carteles viejos de la app: confirmarlo si vuelve a salir.
+- Leyenda de Moderado en transporte de pasajeros: nueva inspección dentro de
+  **15 días corridos, abonando el 50 % del valor de la revisión**. Las otras
+  leyendas no cambian.
+
+## 5. El .txt de la línea (lo aprendido a los golpes)
+
+- **La planilla de códigos de CVA ("Ultimate2020") está mal.** Seguirla a
+  ciegas le costó a Juan dos tardes de arreglos. Mandan
+  `constantCollections.js` y los .txt reales. Por ejemplo, las luces son
+  70002 a 70009, no 70010 a 70017 como dice la planilla.
+- **Puestos de la línea**: 80001 a 80030, de a tres por puesto (fecha de
+  ingreso, fecha de salida, operador).
+  - Un puesto por el que el vehículo no pasó viene con **`1/1/0001
+    00:00:00`**. No es una fecha: la app lo trata como vacío (años
+    anteriores a 1990).
+- **Segunda revisión**: cuando vuelve un Condicional, el software de CVA
+  reescribe solo las fechas de los puestos que se repiten. El puesto 1
+  conserva la fecha de la primera revisión, y el código 16002 viene vacío.
+  - **Problema conocido**: un vehículo que empezó un día y terminó al
+    siguiente (SFF-7733) se toma como segunda revisión.
+  - **No se toca** hasta que Juan consulte con CVA si la línea puede llenar
+    el 16002. Por eso existe el recuadro de paso por la línea, que marca en
+    naranja los puestos de otro día.
+- **3 ejes**: el código 10210 dice la cantidad de ejes; el tercer eje trae
+  frenos y peso (`frenosEje_3`) pero **no suspensión**. La hoja de 3 ejes
+  sale solo en camión y colectivo.
+- Las patentes ya no llevan guion en el medio ("OMC542").
+
+## 6. El informe en HTML (proyecto de diciembre 2026)
+
+Antes, el fondo de cada informe era una imagen SVG con los textos
+convertidos en dibujo, así que no se podía editar. Ahora la hoja es HTML.
+Solo se reutilizan como imagen el **logo** y los **dibujos de los
+vehículos**.
+
+- La hoja está en las unidades del dibujo original (A4 en puntos, 595,28 ×
+  841,89) y se escala a 698 px. Para pasar de unidades a px:
+  **px ≈ 11 + unidades × 1,17256**.
+- Las posiciones se midieron sobre el SVG viejo con `getBoundingClientRect`.
+  `getBBox` no sirve, porque ignora el `transform` del propio elemento.
+- **3 ejes**:
+  - Aparece el bloque "TERCER EJE" y el eje trasero pasa a llamarse
+    "SEGUNDO EJE".
+  - El dibujo se alarga.
+  - La alineación trasera y la tabla de observaciones bajan 120 unidades
+    (140,71 px), así que en la hoja 1 entran menos observaciones.
+  - La alineación sigue diciendo "ALINEACIÓN TRASERA". Si Juan la quiere
+    distinta, preguntar.
+
+**Rama de integración: `informe-html`.**
+
+| Paso | Qué hizo | PR |
+|---|---|---|
+| 1 | Logo y dibujos recortados | #24 (fue a `main` por error; no molesta) |
+| 2 | Hoja en HTML | #25 |
+| 2b | Hoja de la moto | #26 |
+| 3 | Leyenda de transporte de pasajeros | #27 |
+| 4 | 3 ejes | #28 |
+| 5 | Recuadro de paso por la línea (rama `informe-html-paso-linea`) | PR pendiente de crear al 11/12 |
+
+## 7. Pendientes (al 11/12/2026)
+
+1. Mergear el paso 5 en `informe-html`, después `informe-html` en `main`, y
+   publicar con `npm run deploy` desde `main`.
+2. Que Juan pruebe una impresión real del informe nuevo.
+3. Segunda revisión: esperar la respuesta de CVA sobre el código 16002.
+4. Decidir si un 0 en la suspensión cuenta como "no se midió". En camiones
+   la suspensión puede venir en 0 y hoy da "Ambos amortiguadores …
+   defectuosos" (Moderado).
+5. Ofrecidos a Juan, sin respuesta:
+   - que el deploy se haga solo al mergear;
+   - borrar las ramas viejas ya mergeadas.
