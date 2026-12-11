@@ -85,6 +85,12 @@ export const LIMITES_MAYOR_O_IGUAL = {
 	brakeResist: [4, 1, 0.85],
 	/** Ovalidad de los discos o tambores. */
 	brakeOval: [90, 50, 35],
+	/**
+	 * Ovalidad en camiones y colectivos grandes (opción "No susp. ni Rueda
+	 * frenada"): sus tambores dan valores más altos sin estar mal. Pedido por
+	 * Juan el 11/12/2026. Ver limiteOvalidad.
+	 */
+	brakeOvalCamionGrande: [95, 85, 60],
 	/** Intensidad de luz baja. */
 	luxLow: [200, 60, 40],
 	/** Intensidad de luz alta. */
@@ -154,6 +160,17 @@ export function evaluarMenorOIgual(valor, limite) {
 	if (valor <= moderado) return CALIFICACION.MODERADO;
 	if (valor <= leve) return CALIFICACION.LEVE;
 	return CALIFICACION.APTO;
+}
+
+/**
+ * Qué fila de límites usar para la ovalidad: la de camión grande si está
+ * elegida la opción "No susp. ni Rueda frenada" (bigTruck), si no la común.
+ *
+ * @param {string} [truckSize] 'smallTruck' o 'bigTruck'.
+ * @returns {'brakeOval'|'brakeOvalCamionGrande'}
+ */
+export function limiteOvalidad(truckSize) {
+	return truckSize === 'bigTruck' ? 'brakeOvalCamionGrande' : 'brakeOval';
 }
 
 /**

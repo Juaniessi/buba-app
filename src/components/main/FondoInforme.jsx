@@ -224,12 +224,31 @@ function DatosVehiculo() {
 	);
 }
 
-/** Recuadro blanco de la foto (arriba a la derecha). */
-function RecuadroFoto() {
+/**
+ * Recuadro de la foto, arriba a la derecha, sobre la punta de la franja azul.
+ *
+ * Es 16:9, como las fotos que se sacan (1920 × 1080), y del alto de la franja
+ * azul. Antes era 4:3 (161,48 × 121,11) y bajaba hasta el renglón de la
+ * patente; se cambió el 11/12/2026, cuando las fotos pasaron a ser 16:9.
+ * La foto llena el recuadro (si alguna no fuera 16:9, se recorta lo que sobra
+ * en vez de deformarse). Sin foto, dice "Foto del vehículo" en el medio.
+ */
+export const RECUADRO_FOTO = { x: 427.2, y: 12.29, w: 153.9, h: 86.57 };
+
+function RecuadroFoto({ foto }) {
+	const { x, y, w, h } = RECUADRO_FOTO;
 	return (
 		<>
-			<Recuadro x={420.06} y={12.65} w={161.48} h={121.11} color={NEGRO} fondo={BLANCO} />
-			<Texto x={474.6} b={73.29} t={8.06}>{SIN_FOTO}</Texto>
+			<Recuadro x={x} y={y} w={w} h={h} color={NEGRO} fondo={BLANCO} />
+			{foto ? (
+				<img className="fi-caja fi-foto" src={foto} alt="Foto del vehículo" style={{ left: x, top: y, width: w, height: h }} />
+			) : (
+				<Texto x={x} ancho={w} b={y + h / 2 + 3} t={9}>
+					{SIN_FOTO}
+				</Texto>
+			)}
+			{/* El borde va encima de la foto, para que se vea entero. */}
+			{foto && <Recuadro x={x} y={y} w={w} h={h} color={NEGRO} />}
 		</>
 	);
 }
@@ -552,11 +571,12 @@ function ColumnaDerechaMoto() {
 /**
  * La hoja de fondo del informe.
  *
- * @param {{tipo: string, tresEjes?: boolean}} props Tipo de vehículo ('Auto',
+ * @param {{tipo: string, tresEjes?: boolean, foto?: string|null}} props Tipo de vehículo ('Auto',
  *   'Camioneta', 'Camion', 'Minibus' o 'Moto'): elige la hoja y el dibujo.
  *   `tresEjes`: camión o colectivo de 3 ejes (ver tresEjes.js).
+ *   `foto`: la foto del vehículo que cargó el operador (una URL), o nada.
  */
-function FondoInforme({ tipo, tresEjes = false }) {
+function FondoInforme({ tipo, tresEjes = false, foto = null }) {
 	const conTercerEje = tresEjes && VEHICULOS_3_EJES[tipo] !== undefined;
 	const vehiculo = (conTercerEje ? VEHICULOS_3_EJES[tipo] : VEHICULOS[tipo]) ?? VEHICULOS.Auto;
 	const [vx, vy, vw, vh] = vehiculo.caja;
@@ -565,7 +585,7 @@ function FondoInforme({ tipo, tresEjes = false }) {
 			<div className="fi-lienzo">
 				<Encabezado />
 				<DatosVehiculo />
-				<RecuadroFoto />
+				<RecuadroFoto foto={foto} />
 				{tipo === 'Moto' ? (
 					<>
 						<Resultados dx={0.34} dy={0.49} />

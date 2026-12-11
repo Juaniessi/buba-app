@@ -40,6 +40,11 @@
 		transform-origin: 0 0;
 	}
 
+	// La foto del vehículo llena su recuadro sin deformarse (ver RecuadroFoto).
+	.fi-foto {
+		object-fit: cover;
+	}
+
 	// Cada pieza va en su lugar exacto (posición absoluta).
 	.fi-caja,
 	.fi-texto {

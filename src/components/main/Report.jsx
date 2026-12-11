@@ -31,6 +31,7 @@ import MajorMarker from './MajorMarker';
 import {
 	evaluarMenorOIgual,
 	evaluarMayorOIgual,
+	limiteOvalidad,
 	evaluarParDeLuces,
 	evaluarRango,
 	evaluarRuido,
@@ -260,8 +261,7 @@ function Report(props) {
 				<>
 					{/* Fondo: la hoja con los casilleros vacíos, en HTML y con los
 					    textos editables (ver FondoInforme.jsx y textosInforme.js). */}
-					<FondoInforme tipo={tipo} tresEjes={tresEjes} />
-					<img className="car-photo" src={imgUpload} alt="Foto del vehiculo" />
+					<FondoInforme tipo={tipo} tresEjes={tresEjes} foto={imgUpload} />
 
 					{/* Mediciones: sin .txt no se muestra nada. Cada casillero tiene
 					    el valor medido (item.ruta) y, al lado, su calificación
@@ -380,7 +380,7 @@ function Report(props) {
 										<div key={i}>
 											<p className={item.class}>{item.ruta}</p>
 											<p className={item.classEval}>
-												<Nota resultado={evaluarMayorOIgual(item.ruta, 'brakeOval')} />
+												<Nota resultado={evaluarMayorOIgual(item.ruta, limiteOvalidad(truckSize.value))} />
 											</p>
 										</div>
 									))}
@@ -407,8 +407,8 @@ function Report(props) {
 											['fuerza-der', e3.fuerzaDeFrenadoLadoDerecho, evaluarMenorOIgual(e3.fuerzaDeFrenadoLadoDerecho, 'brakeStrenghtRear')],
 											['resist-izq', e3.resistenciaALaRodaduraLadoIzquierdo, resistencia(e3.resistenciaALaRodaduraLadoIzquierdo)],
 											['resist-der', e3.resistenciaALaRodaduraLadoDerecho, resistencia(e3.resistenciaALaRodaduraLadoDerecho)],
-											['oval-izq', e3.ovalidadLadoIzquierdo, evaluarMayorOIgual(e3.ovalidadLadoIzquierdo, 'brakeOval')],
-											['oval-der', e3.ovalidadLadoDerecho, evaluarMayorOIgual(e3.ovalidadLadoDerecho, 'brakeOval')],
+											['oval-izq', e3.ovalidadLadoIzquierdo, evaluarMayorOIgual(e3.ovalidadLadoIzquierdo, limiteOvalidad(truckSize.value))],
+											['oval-der', e3.ovalidadLadoDerecho, evaluarMayorOIgual(e3.ovalidadLadoDerecho, limiteOvalidad(truckSize.value))],
 										];
 										return filas.map(([clase, valor, nota]) => (
 											<div key={clase}>
