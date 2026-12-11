@@ -151,6 +151,9 @@ describe('vehículos de 3 ejes (SFF-7733)', () => {
 		const dibujo2Ejes = dibujo(app);
 		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
 		expect(textoHoja(app)).toContain('TERCER EJE');
+		// Con 3 ejes, el eje trasero pasa a llamarse segundo eje.
+		expect(textoHoja(app)).toContain('SEGUNDO EJE');
+		expect(textoHoja(app)).not.toContain('EJE TRASERO');
 		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(true);
 		expect(dibujo(app)).not.toBe(dibujo2Ejes);
 		// Valores del tercer eje, con sus calificaciones.
@@ -180,6 +183,7 @@ describe('vehículos de 3 ejes (SFF-7733)', () => {
 		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
 		expect(textoHoja(app)).not.toContain('TERCER EJE');
 		expect(app.querySelector('.eje3')).toBeNull();
+		expect(textoHoja(app)).toContain('EJE TRASERO');
 		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(false);
 	});
 

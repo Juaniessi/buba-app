@@ -327,11 +327,18 @@ function EjeDelantero() {
 	);
 }
 
-/** Bloque del eje trasero (con el freno de mano). */
-function EjeTrasero() {
+/**
+ * Bloque del eje trasero (con el freno de mano). En un vehículo de 3 ejes ya
+ * no es el último: se llama "SEGUNDO EJE".
+ */
+function EjeTrasero({ segundo = false }) {
 	return (
 		<>
-			<FranjaEje y={350.18} titulo={EJES.trasero} xTitulo={130.2} anchoTitulo={45.65} />
+			{segundo ? (
+				<FranjaEje y={350.18} titulo={EJES.segundo} xTitulo={123} anchoTitulo={60} />
+			) : (
+				<FranjaEje y={350.18} titulo={EJES.trasero} xTitulo={130.2} anchoTitulo={45.65} />
+			)}
 			<Texto x={25.32} b={462.14} girado="arriba" espaciado={0.97}>{EJES.izquierdo}</Texto>
 			<Texto x={389.65} b={417.58} girado="abajo" espaciado={0.97}>{EJES.derecho}</Texto>
 			<Renglon x={36.58} b={373.92} texto={EJES.peso} izq={[155.77, 373.82]} der={[323.04, 373.82]} />
@@ -570,7 +577,7 @@ function FondoInforme({ tipo, tresEjes = false }) {
 						<Resultados />
 						<Alineacion bajar={conTercerEje ? ALTO_TERCER_EJE : 0} />
 						<EjeDelantero />
-						<EjeTrasero />
+						<EjeTrasero segundo={conTercerEje} />
 						{conTercerEje && <TercerEje />}
 						<ColumnaDerecha />
 					</>
