@@ -1061,3 +1061,24 @@ describe('recuadro de la foto', () => {
 		expect(app.querySelector('.fondo-informe').textContent).not.toContain('Foto del vehículo');
 	});
 });
+
+describe('arrastrar y soltar', () => {
+	test('el .txt y la foto juntos, soltados en cualquier lugar de la página', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		globalThis.URL.createObjectURL ??= () => 'blob:foto';
+		const txt = new File([readFileSync(resolve('tests/fixtures', 'SFF-7733.txt'))], 'SFF-7733.txt', { type: 'text/plain' });
+		const foto = new File(['x'], 'foto.jpg', { type: 'image/jpeg' });
+		const dataTransfer = { files: [foto, txt], types: ['Files'] };
+
+		// Mientras se arrastra, los dos botones se marcan.
+		fireEvent.dragEnter(window, { dataTransfer });
+		expect(app.querySelectorAll('.soltar-aca')).toHaveLength(2);
+
+		fireEvent.drop(window, { dataTransfer });
+		await waitFor(() => expect(app.textContent).toContain('SFF-7733'));
+		expect(app.querySelector('.fi-foto')).not.toBeNull();
+		expect(app.querySelector('.fondo-informe').textContent).toContain('TERCER EJE');
+		expect(app.querySelectorAll('.soltar-aca')).toHaveLength(0);
+	});
+});

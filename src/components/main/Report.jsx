@@ -102,6 +102,7 @@ function Report(props) {
 		transmisionType,
 		imgUpload,
 		onImageChange,
+		arrastrando = false,
 		loadImgRef,
 		dateCalcBtn,
 		selectValidity,
@@ -211,11 +212,13 @@ function Report(props) {
 			{/* --- Botones: cargar .txt, cargar foto, imprimir (no se imprimen) --- */}
 			<div className="insert-btn-cont" id="no-print2">
 				<div className="btn-txt-render-container">
+					{/* También se puede soltar el archivo en la página: mientras se
+					    arrastra, los dos botones se marcan (ver Main.jsx). */}
 					<label
 						htmlFor="file-input"
 						id="file-input-label"
-						className="wrap-label">
-						Seleccione archivo txt a procesar:
+						className={arrastrando ? 'wrap-label soltar-aca' : 'wrap-label'}>
+						Seleccione o arrastre el archivo txt:
 						<img src={fileArrow} alt="upload file" className="upload-btn-img" />
 						<input
 							className="btn-input"
@@ -229,8 +232,8 @@ function Report(props) {
 					</label>
 				</div>
 				<div className="btn-txt-render-container">
-					<label htmlFor="image_uploads" className="wrap-label">
-						Seleccione la foto del vehículo:
+					<label htmlFor="image_uploads" className={arrastrando ? 'wrap-label soltar-aca' : 'wrap-label'}>
+						Seleccione o arrastre la foto del vehículo:
 						<img src={fileImage} alt="upload img" className="upload-btn-img" />
 						<input
 							className="btn-input"

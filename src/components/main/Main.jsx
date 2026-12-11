@@ -16,7 +16,7 @@
  *  cada campo con su valor al abrir la app y una explicación de para qué sirve.
  * =============================================================================
  */
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Report from './Report';
 import { leerArchivoTxt } from '../txt-navegator/fileAnalizer.js';
 import { generarObservacionesAutomaticas } from './observacionesAutomaticas';
@@ -37,6 +37,7 @@ import {
 } from '../dataArrays/reportArrays';
 import resetBtnImg from '../../assets/arrow-rotate-left-solid.svg';
 import WeightSum from './WeigthSum';
+import { arrastraArchivos, clasificarArchivos } from './arrastrarArchivos';
 
 /** Opción "nada elegido" para grupo, sección y descripción del defecto. */
 const SIN_ELEGIR = { value: '', label: '' };
@@ -415,19 +416,19 @@ function Main() {
 	// --- Archivos ----------------------------------------------------------------
 
 	/**
-	 * Se ejecuta cuando el usuario elige un .txt en "Seleccione archivo txt".
+	 * Carga un .txt de la línea: lo elegido en "Seleccione archivo txt" o lo
+	 * que se soltó en la página (ver arrastrarArchivos.js).
 	 *
 	 * Pasos:
-	 *   1. Toma el archivo elegido. Si canceló el diálogo, no hace nada.
+	 *   1. Si no hay archivo (se canceló el diálogo), no hace nada.
 	 *   2. Espera (`await`) a que se lea y se procese completo.
 	 *   3. Recién ahí reemplaza la lista de defectos anterior por las
 	 *      observaciones automáticas del archivo nuevo, guarda los datos y
 	 *      arma el informe (versión moto o versión auto).
 	 *
-	 * @param {Event} e El evento `change` del `<input type="file">`.
+	 * @param {File|undefined} archivo
 	 */
-	const handleTxtRender = async (e) => {
-		const archivo = e.currentTarget.files[0];
+	const cargarTxt = async (archivo) => {
 		if (!archivo) return;
 
 		let datos;
@@ -447,19 +448,78 @@ function Main() {
 		});
 	};
 
+	/** El `<input type="file">` del .txt. @param {Event} e */
+	const handleTxtRender = (e) => cargarTxt(e.currentTarget.files[0]);
+
 	/**
-	 * Se ejecuta cuando el usuario elige la foto del vehículo. Crea una
-	 * dirección temporal (blob:...) para mostrarla en el informe con <img>, y
-	 * libera la de la foto anterior.
+	 * Carga la foto del vehículo (elegida o soltada). Crea una dirección
+	 * temporal (blob:...) para mostrarla en el informe con <img>, y libera la
+	 * de la foto anterior.
 	 *
-	 * @param {Event} event El evento `change` del `<input type="file">`.
+	 * @param {File|undefined} archivo
 	 */
-	const onImageChange = (event) => {
+	const cargarFoto = (archivo) => {
+		if (!archivo) return;
 		if (imgUpload) URL.revokeObjectURL(imgUpload);
-		if (event.target.files && event.target.files[0]) {
-			actualizar({ imgUpload: URL.createObjectURL(event.target.files[0]) });
-		}
+		actualizar({ imgUpload: URL.createObjectURL(archivo) });
 	};
+
+	/** El `<input type="file">` de la foto. @param {Event} event */
+	const onImageChange = (event) => cargarFoto(event.target.files?.[0]);
+
+	// --- Arrastrar y soltar --------------------------------------------------------
+	//  El .txt y la foto se pueden soltar en cualquier lugar de la página.
+	//  Mientras se arrastra, los dos botones se marcan (`arrastrando`).
+	//  Soltar en la página también evita que el navegador abra el archivo y se
+	//  pierda lo cargado.
+
+	const [arrastrando, setArrastrando] = useState(false);
+	// Las funciones de carga cambian en cada render (usan el estado del
+	// momento); los eventos de la ventana se registran una sola vez y las leen
+	// de acá.
+	const cargarRef = useRef({ cargarTxt, cargarFoto });
+	cargarRef.current = { cargarTxt, cargarFoto };
+
+	useEffect(() => {
+		// dragenter y dragleave saltan en cada elemento que se cruza: se cuentan
+		// para saber cuándo el archivo salió de verdad de la ventana.
+		let dentro = 0;
+		const alEntrar = (e) => {
+			if (!arrastraArchivos(e)) return;
+			dentro += 1;
+			setArrastrando(true);
+		};
+		const alSalir = (e) => {
+			if (!arrastraArchivos(e)) return;
+			dentro = Math.max(0, dentro - 1);
+			if (dentro === 0) setArrastrando(false);
+		};
+		const alPasar = (e) => {
+			if (arrastraArchivos(e)) e.preventDefault(); // sin esto, no deja soltar
+		};
+		const alSoltar = (e) => {
+			if (!arrastraArchivos(e)) return;
+			e.preventDefault();
+			dentro = 0;
+			setArrastrando(false);
+			const { txt, foto, otros } = clasificarArchivos(e.dataTransfer.files);
+			if (txt) cargarRef.current.cargarTxt(txt);
+			if (foto) cargarRef.current.cargarFoto(foto);
+			if (otros.length && !txt && !foto) {
+				alert('Solo se puede soltar el .txt de la línea o la foto del vehículo (jpg o png).');
+			}
+		};
+		window.addEventListener('dragenter', alEntrar);
+		window.addEventListener('dragleave', alSalir);
+		window.addEventListener('dragover', alPasar);
+		window.addEventListener('drop', alSoltar);
+		return () => {
+			window.removeEventListener('dragenter', alEntrar);
+			window.removeEventListener('dragleave', alSalir);
+			window.removeEventListener('dragover', alPasar);
+			window.removeEventListener('drop', alSoltar);
+		};
+	}, []);
 
 	// ---------------------------------------------------------------------------
 	//  Pantalla
@@ -768,6 +828,7 @@ function Main() {
 					transmisionType={transmisionType}
 					imgUpload={imgUpload}
 					onImageChange={onImageChange}
+					arrastrando={arrastrando}
 					loadImgRef={loadImgRef}
 					dateCalcBtn={resultado}
 					selectValidity={vigencia}
