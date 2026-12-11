@@ -90,6 +90,50 @@ function agregarDefecto(contenedor, { severidad, grupo, seccion, descripcion }) 
 //  Tests
 // ---------------------------------------------------------------------------
 
+describe('hoja del informe en HTML (FondoInforme.jsx)', () => {
+	const fondo = (app) => app.querySelector('.fondo-informe');
+
+	test('auto, camioneta, camión y colectivo: textos de verdad, no una imagen', () => {
+		const app = abrirApp();
+		for (const tipo of ['Auto', 'Camioneta', 'Camion', 'Minibus']) {
+			elegir(app, tipo);
+			expect(fondo(app)).not.toBeNull();
+			expect(app.querySelector('.report-img')).toBeNull();
+			const texto = fondo(app).textContent;
+			// Los textos salen de textosInforme.js.
+			expect(texto).toContain('- VIGENCIA DE LA RTO -');
+			expect(texto).toContain('Mitre 1184 - Guaymallén, Mendoza');
+			expect(texto).toContain('turnos@bubatec.com');
+			expect(texto).toContain('RESULTADOS');
+			expect(texto).toContain('EJE DELANTERO');
+			expect(texto).toContain('Freno de mano:');
+			expect(texto).toContain('OPACIDAD');
+			// El mail ya está en la hoja: no hace falta el que se ponía encima.
+			expect(app.querySelector('.mail-turnos')).toBeNull();
+		}
+	});
+
+	test('cada tipo muestra su vehículo y el logo', () => {
+		const app = abrirApp();
+		const dibujos = new Set();
+		for (const tipo of ['Auto', 'Camioneta', 'Camion', 'Minibus']) {
+			elegir(app, tipo);
+			const imagenes = [...fondo(app).querySelectorAll('img')].map((i) => i.getAttribute('src'));
+			expect(imagenes).toHaveLength(2); // logo y vehículo
+			dibujos.add(imagenes[1]);
+		}
+		expect(dibujos.size).toBe(4);
+	});
+
+	test('la moto todavía usa su imagen de fondo', () => {
+		const app = abrirApp();
+		elegir(app, 'Moto');
+		expect(fondo(app)).toBeNull();
+		expect(app.querySelector('.report-img')).not.toBeNull();
+		expect(app.querySelector('.mail-turnos').textContent).toBe('turnos@bubatec.com');
+	});
+});
+
 describe('pantalla inicial', () => {
 	test('sin archivo cargado (snapshot)', () => {
 		expect(abrirApp().innerHTML).toMatchSnapshot();
