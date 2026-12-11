@@ -5,7 +5,9 @@
  *
  *  Muestra arriba de todo, apenas se carga un .txt, unas tablitas con los
  *  datos que el operador mira primero: año de fabricación, alineación, gases,
- *  combustible, suspensión, frenos y peso por eje.
+ *  combustible, suspensión, frenos y peso por eje. Al lado, en otra caja, el
+ *  paso por la línea: fecha, hora y operador de cada puesto, con los puestos
+ *  de otro día marcados (ver pasoPorLaLinea.js).
  *
  *  Está dentro del formulario con id "no-print", así que no sale en el
  *  informe impreso. Sin .txt cargado no muestra nada.
@@ -13,6 +15,7 @@
  */
 import React from 'react';
 import { mostrarTercerEje } from './tresEjes';
+import { pasoEnDiasDistintos, puestosDeLaLinea, textoFecha, textoHora } from './pasoPorLaLinea';
 
 /** A partir de cuántos años de antigüedad el año de fabricación se pinta en rojo. */
 const AÑOS_HASTA_ANTIGUO = 10;
@@ -48,10 +51,13 @@ function WeightSum({ tipo, txtRender }) {
 		: 0;
 	const pesoTotal = pesoDelantero + pesoTrasero + pesoTercero;
 
+	const puestos = puestosDeLaLinea(txtRender);
+	const diasDistintos = pasoEnDiasDistintos(puestos);
+
 	const antiguedad = new Date().getFullYear() - txtRender.header.añoDeFabricacion;
 
 	return (
-		<main>
+		<main className="resumen-txt">
 			<div className="weightsTable">
 				{/* Año, alineación, gases y combustible */}
 				<table className="subgroup">
@@ -159,6 +165,48 @@ function WeightSum({ tipo, txtRender }) {
 					</tbody>
 				</table>
 			</div>
+
+			{/* Paso por la línea: cuándo y con quién pasó por cada puesto. Va en su
+			    propia caja, al lado del resumen, para no tapar los botones de abajo. */}
+			{puestos.length > 0 && (
+				<div className="weightsTable">
+					<table className="subgroup paso-linea">
+						<tbody>
+							<tr>
+								<td className="report-table table-name">Puesto</td>
+								<td className="report-table table-name">Fecha</td>
+								<td className="report-table table-name">Entrada</td>
+								<td className="report-table table-name">Salida</td>
+								<td className="report-table table-name">Operador</td>
+							</tr>
+							{puestos.map((p) => (
+								<tr key={p.numero} className={p.paso ? (p.otroDia ? 'otro-dia' : '') : 'no-paso'}>
+									<td className="report-table table-info">{p.numero}</td>
+									{p.paso ? (
+										<>
+											<td className="report-table table-info">{textoFecha(p.ingreso)}</td>
+											<td className="report-table table-info">{textoHora(p.ingreso)}</td>
+											<td className="report-table table-info">{textoHora(p.salida)}</td>
+										</>
+									) : (
+										<td className="report-table table-info" colSpan={3}>
+											no pasó
+										</td>
+									)}
+									<td className="report-table table-info">{p.operador}</td>
+								</tr>
+							))}
+							{diasDistintos && (
+								<tr className="otro-dia">
+									<td className="report-table table-info" colSpan={5}>
+										Pasó por la línea en días distintos
+									</td>
+								</tr>
+							)}
+						</tbody>
+					</table>
+				</div>
+			)}
 		</main>
 	);
 }
