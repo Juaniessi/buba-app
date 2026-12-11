@@ -630,7 +630,7 @@ function Report(props) {
 					transportePasajeros={rtoType.value === 'traPas'}
 				/>
 				{/* Referencias: qué significa cada severidad (ver Referencias.jsx) */}
-				<Referencias />
+				<Referencias transportePasajeros={rtoType.value === 'traPas'} />
 				{/* Botón y hoja emergente con las condiciones de aprobación (no se imprimen) */}
 				<CondicionesAprobacion />
 			</section>

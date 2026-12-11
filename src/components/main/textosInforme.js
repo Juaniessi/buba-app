@@ -84,6 +84,24 @@ export const EJES = {
 	frenoDeMano: 'Freno de mano:',
 };
 
+/**
+ * Tabla de referencias del pie (qué significa cada severidad). La del
+ * Moderado cambia en la RTO de transporte de pasajeros: la nueva inspección
+ * es a los 15 días corridos y se paga el 50 % del valor de la revisión.
+ * Las demás son iguales para los dos tipos de RTO.
+ */
+export const REFERENCIAS = {
+	leve: 'Son defectos que no exigen una nueva inspección, pero que deberán subsanarse antes de la siguiente revisión.',
+	moderado:
+		'Exigen una nueva inspección sin cargo dentro de los sesenta (60) días corridos a partir de la verificación. Pasando el tiempo estipulado de “circulación originaria”, repetirá el pago original.',
+	moderadoTransporte:
+		'Exigen una nueva inspección dentro de los quince (15) días corridos a partir de la verificación, abonando el 50 % del valor de la revisión.',
+	notaVencimiento:
+		'(*) Si el vencimiento coincide con domingo o feriado, el mismo se traslada al día habil inmediato anterior.',
+	grave:
+		'Exigen una nueva inspección atento a la gravedad que registra la unidad. Repetirá el pago original. Esta calificación no permite la circulación del vehículo. Una vez reparada la unidad se someterá a la segunda inspección.',
+};
+
 /** Columna derecha: luxómetro, sonómetro y gases. */
 export const COLUMNA_DERECHA = {
 	luxometro: 'Luxometro [Kcd]',

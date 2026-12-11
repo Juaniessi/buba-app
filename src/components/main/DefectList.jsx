@@ -558,7 +558,7 @@ function DefectList(props) {
 							{encabezadoDeTabla()}
 							<tbody>{filas.map(filaDeDefecto)}</tbody>
 						</table>
-						<Referencias />
+						<Referencias transportePasajeros={transportePasajeros} />
 						{transportePasajeros && <div className="marca-de-agua">Transporte de pasajeros</div>}
 					</section>
 				))}

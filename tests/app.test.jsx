@@ -141,6 +141,30 @@ describe('hoja del informe en HTML (FondoInforme.jsx)', () => {
 	});
 });
 
+describe('referencias del pie: leyenda del Moderado según el tipo de RTO', () => {
+	const moderado = (app) => app.querySelector('.references tbody tr:nth-child(2) .def-col').textContent;
+
+	test('particular: 60 días sin cargo (como siempre)', () => {
+		const app = abrirApp();
+		expect(moderado(app)).toContain('sin cargo dentro de los sesenta (60) días corridos');
+		expect(moderado(app)).toContain('Si el vencimiento coincide con domingo o feriado');
+	});
+
+	test('transporte de pasajeros: 15 días corridos y el 50 % del valor de la revisión', () => {
+		const app = abrirApp();
+		elegir(app, 'traPas');
+		expect(moderado(app)).toContain('dentro de los quince (15) días corridos');
+		expect(moderado(app)).toContain('abonando el 50 % del valor de la revisión');
+		expect(moderado(app)).not.toContain('sesenta (60)');
+		// La nota del domingo o feriado sigue igual.
+		expect(moderado(app)).toContain('Si el vencimiento coincide con domingo o feriado');
+		// Leve y Grave no cambian.
+		const filas = [...app.querySelectorAll('.references tbody tr .def-col')].map((td) => td.textContent);
+		expect(filas[0]).toContain('no exigen una nueva inspección');
+		expect(filas[2]).toContain('Repetirá el pago original');
+	});
+});
+
 describe('pantalla inicial', () => {
 	test('sin archivo cargado (snapshot)', () => {
 		expect(abrirApp().innerHTML).toMatchSnapshot();
