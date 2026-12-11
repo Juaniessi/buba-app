@@ -1035,3 +1035,15 @@
 		top: 70px;
 	}
 }
+
+// Renglón que la opción elegida deja sin calificar ("No susp. ni Rueda
+// frenada", "Integral"): valor y nota en gris, sobre la franja gris de la
+// hoja (ver RenglonesBloqueados en FondoInforme.jsx).
+.finalReport p.bloqueado {
+	color: rgb(120, 120, 120);
+	> span {
+		color: rgb(120, 120, 120);
+		border-color: rgb(140, 140, 140);
+		background: transparent;
+	}
+}

@@ -119,6 +119,11 @@ camión con "No susp. ni Rueda frenada" seguía en Rechazado.
   la rodadura. Todo lo demás se califica igual.
 - **Moto, 2 o 4 tiempos**: cambia el límite de HC, y con eso puede cambiar el
   resultado.
+- Los renglones que una opción deja sin calificar se ven **en gris** en el
+  informe, también impreso: franja gris sobre el renglón (`RenglonesBloqueados`
+  en `FondoInforme.jsx`) y valor y nota apagados (clase `bloqueado`). La
+  moto no bloquea nada: 2 o 4 tiempos solo cambia el límite de HC (desde el
+  11/12/2026).
 
 **Resultado automático**: un Grave → Rechazado; un Moderado → Condicional;
 si no, Apto. Si el operador elige el resultado a mano, pasa a manual.

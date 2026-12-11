@@ -71,6 +71,17 @@ function notaDeLuz(lista, i, limite) {
 	return evaluarParDeLuces(lista[0].ruta, lista[1].ruta, limite)[i];
 }
 
+/**
+ * Agrega la clase "bloqueado" (valor y nota en gris) si el renglón no se
+ * califica por la opción elegida.
+ *
+ * @param {string} clase
+ * @param {boolean} [bloqueado]
+ */
+function conBloqueo(clase, bloqueado) {
+	return bloqueado ? `${clase} bloqueado` : clase;
+}
+
 function Report(props) {
 	const {
 		tipo,
@@ -126,6 +137,16 @@ function Report(props) {
 
 	/** Camión o colectivo de 3 ejes: suma el bloque del tercer eje (ver tresEjes.js). */
 	const tresEjes = mostrarTercerEje(tipo, txtRender);
+	// Renglones que la opción elegida deja sin calificar: se ven en gris (ver
+	// RenglonesBloqueados en FondoInforme.jsx). "No susp. ni Rueda frenada"
+	// saca la suspensión y la resistencia a la rodadura; "Integral", solo la
+	// resistencia. En la moto, 2 o 4 tiempos solo cambia un límite: no
+	// bloquea nada.
+	const sinSuspension = tipo !== 'Moto' && truckSize.value === 'bigTruck';
+	const bloqueados = {
+		suspension: sinSuspension,
+		resistencia: sinSuspension || (tipo !== 'Moto' && transmisionType.value === '4x4'),
+	};
 
 	/**
 	 * Las fechas de la franja de arriba: INICIO y FIN.
@@ -264,7 +285,7 @@ function Report(props) {
 				<>
 					{/* Fondo: la hoja con los casilleros vacíos, en HTML y con los
 					    textos editables (ver FondoInforme.jsx y textosInforme.js). */}
-					<FondoInforme tipo={tipo} tresEjes={tresEjes} foto={imgUpload} />
+					<FondoInforme tipo={tipo} tresEjes={tresEjes} foto={imgUpload} bloqueados={bloqueados} />
 
 					{/* Mediciones: sin .txt no se muestra nada. Cada casillero tiene
 					    el valor medido (item.ruta) y, al lado, su calificación
@@ -301,8 +322,8 @@ function Report(props) {
 							<div className="suspention">
 								{reportArray.suspention.map((item, i) => (
 									<div key={i}>
-										<p className={item.class}>{item.ruta}</p>
-										<p className={item.classEval}>
+										<p className={conBloqueo(item.class, bloqueados.suspension)}>{item.ruta}</p>
+										<p className={conBloqueo(item.classEval, bloqueados.suspension)}>
 											<Nota resultado={evaluarRango(item.ruta, 'susp', truckSize.value)} />
 										</p>
 									</div>
@@ -366,8 +387,8 @@ function Report(props) {
 								<div className="resistance-rod">
 									{reportArray.brakeResist.map((item, i) => (
 										<div key={i}>
-											<p className={item.class}>{item.ruta}</p>
-											<p className={item.classEval}>
+											<p className={conBloqueo(item.class, bloqueados.resistencia)}>{item.ruta}</p>
+											<p className={conBloqueo(item.classEval, bloqueados.resistencia)}>
 												<Nota
 													resultado={evaluarMayorOIgual(item.ruta, 'brakeResist', {
 														truckSize: truckSize.value,
@@ -415,9 +436,9 @@ function Report(props) {
 										];
 										return filas.map(([clase, valor, nota]) => (
 											<div key={clase}>
-												<p className={`e3-${clase}`}>{valor}</p>
+												<p className={conBloqueo(`e3-${clase}`, bloqueados.resistencia && clase.startsWith('resist'))}>{valor}</p>
 												{nota !== undefined && (
-													<p className={`e3-${clase}-eval`}>
+													<p className={conBloqueo(`e3-${clase}-eval`, bloqueados.resistencia && clase.startsWith('resist'))}>
 														<Nota resultado={nota} />
 													</p>
 												)}
