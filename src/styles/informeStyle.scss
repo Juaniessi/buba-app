@@ -31,13 +31,8 @@
 // --- El informe ---------------------------------------------------------------
 .finalReport {
 	position: relative;
-	// Dibujo de fondo (detrás de todo).
-	.report-img {
-		margin: 10px 0;
-		border: solid black 1px;
-		width: 700px;
-		z-index: -1;
-	}
+	// La hoja de fondo (con recuadros, títulos y nombres de los casilleros) es
+	// HTML: ver FondoInforme.jsx y fondoInforme.scss.
 	// Foto del vehículo, en el recuadro de arriba a la derecha.
 	.car-photo {
 		position: absolute;
@@ -94,18 +89,6 @@
 			font-family: 'RobotoBlack';
 			font-size: 0.75rem;
 		}
-	}
-	// Mail de la franja azul ("Tel: ... - Mail: turnos@bubatec.com"). El
-	// dibujo tenía "info@bubatec.com" en curvas; se borró y va como texto,
-	// en Roboto de 10,4 px como el resto de esa línea. En los SVG, "Tel: ...
-	// Mail:" se corrió 5,9 px a la izquierda para que la línea siga centrada.
-	.mail-turnos {
-		top: 95.6px;
-		left: 325.1px;
-		font-family: 'Roboto';
-		font-size: 10.4px;
-		color: white;
-		white-space: nowrap;
 	}
 	// Patente, marca, modelo y kilómetros.
 	.header-info {

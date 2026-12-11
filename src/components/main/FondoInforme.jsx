@@ -3,8 +3,9 @@
  *  FondoInforme.jsx — La hoja del informe, en HTML (sin los valores)
  * =============================================================================
  *
- *  Dibuja la hoja de fondo del informe de auto, camioneta, camión y colectivo
- *  (los cuatro son iguales; solo cambia el dibujo del vehículo): la franja
+ *  Dibuja la hoja de fondo del informe. Auto, camioneta, camión y colectivo
+ *  comparten la misma hoja (solo cambia el dibujo del vehículo); la moto
+ *  tiene la suya. Cada hoja tiene la franja
  *  azul con el logo, los recuadros, los títulos y el nombre de cada
  *  casillero. Los valores del .txt los pone Report.jsx encima, igual que
  *  antes.
@@ -21,7 +22,8 @@
  *  medidas se tomaron del dibujo original con el navegador (posición de cada
  *  letra, línea y recuadro).
  *
- *  La moto tiene otra distribución y por ahora sigue con su imagen.
+ *  La moto tiene otra hoja (HojaMoto, más abajo): sin alineación al paso,
+ *  con un solo casillero por renglón (una sola rueda) y sin diésel.
  * =============================================================================
  */
 import React from 'react';
@@ -30,6 +32,7 @@ import vehiculoAuto from '../../assets/informe-img/vehiculo-auto.svg';
 import vehiculoCamioneta from '../../assets/informe-img/vehiculo-camioneta.svg';
 import vehiculoCamion from '../../assets/informe-img/vehiculo-camion.svg';
 import vehiculoColectivo from '../../assets/informe-img/vehiculo-colectivo.svg';
+import vehiculoMoto from '../../assets/informe-img/vehiculo-moto.svg';
 import {
 	ENCABEZADO,
 	SIN_FOTO,
@@ -50,6 +53,7 @@ const VEHICULOS = {
 	Camioneta: { src: vehiculoCamioneta, caja: [182.71, 214.26, 137.87, 317.02] },
 	Camion: { src: vehiculoCamion, caja: [186.24, 215.36, 130.16, 314.78] },
 	Minibus: { src: vehiculoColectivo, caja: [173.71, 220.59, 155.18, 307.6] },
+	Moto: { src: vehiculoMoto, caja: [186.3, 209.49, 129.12, 318.57] },
 };
 
 // --- Colores ------------------------------------------------------------------
@@ -214,10 +218,13 @@ function RecuadroFoto() {
 	);
 }
 
-/** Franja "RESULTADOS" y la leyenda de calificaciones. */
-function Resultados() {
+/**
+ * Franja "RESULTADOS" y la leyenda de calificaciones. En la hoja de la moto
+ * están corridas un poco (dx, dy), como en su dibujo original.
+ */
+function Resultados({ dx = 0, dy = 0 }) {
 	return (
-		<>
+		<div className="fi-grupo" style={{ transform: `translate(${dx}px, ${dy}px)` }}>
 			<Franja x={13.82} y={141.18} w={189.14} h={16.29} fondo={degradado(AZUL_A_TRANSPARENTE)} />
 			<Franja x={384.88} y={141.18} w={195.74} h={16.29} fondo={degradado(AZUL_A_TRANSPARENTE, 'left')} />
 			<Recuadro x={13.81} y={141.18} w={566.86} h={16.29} degradadoBorde={degradado(AZUL)} />
@@ -236,7 +243,7 @@ function Resultados() {
 					)
 				)}
 			</Texto>
-		</>
+		</div>
 	);
 }
 
@@ -394,11 +401,104 @@ function ColumnaDerecha() {
 	);
 }
 
+// --- Hoja de la moto -----------------------------------------------------------
+//  Mismo encabezado, datos y foto que la hoja general; lo demás está corrido y
+//  cambia: un solo casillero por renglón (una sola rueda), sin alineación al
+//  paso, sin la fila de diferencia, sin freno de mano y sin diésel.
+
+/** Un renglón de un eje de la moto: etiqueta y una raya para el valor. */
+function RenglonMoto({ x = 41.39, b, texto, raya }) {
+	return (
+		<>
+			<Texto x={x} b={b}>{texto}</Texto>
+			<Linea x={raya[0]} y={raya[1]} w={23.57} />
+		</>
+	);
+}
+
+/** Ejes delantero y trasero de la moto. */
+function EjesMoto() {
+	return (
+		<>
+			<div className="fi-grupo" style={{ transform: 'translate(0.34px, 0px)' }}>
+				<FranjaEje y={215.69} titulo={EJES.delantero} xTitulo={119.47} anchoTitulo={55.23} />
+				<FranjaEje y={349.67} titulo={EJES.trasero} xTitulo={130.19} anchoTitulo={45.65} />
+			</div>
+			<RenglonMoto x={36.92} b={244.96} texto={EJES.peso} raya={[156.11, 244.87]} />
+			<RenglonMoto x={37.51} b={259.29} texto={EJES.suspension} raya={[156.7, 263]} />
+			<Texto x={37.51} b={271.07}>{EJES.frenos}</Texto>
+			<Trazo x={36.89} y={272.73} w={31.33} grosor={0.5} fondo={NEGRO} />
+			<RenglonMoto b={283.83} texto={EJES.rendimiento} raya={[156.7, 289.55]} />
+			<RenglonMoto b={311.34} texto={EJES.fuerza} raya={[156.7, 317.06]} />
+			<RenglonMoto b={325.81} texto={EJES.resistencia} raya={[156.7, 331.53]} />
+			<RenglonMoto x={41.22} b={340.27} texto={EJES.ovalidad} raya={[156.7, 345.99]} />
+			<RenglonMoto x={36.92} b={375.41} texto={EJES.peso} raya={[156.11, 375.32]} />
+			<RenglonMoto x={37.51} b={390.36} texto={EJES.suspension} raya={[156.7, 394.07]} />
+			<Texto x={37.51} b={401.94}>{EJES.frenos}</Texto>
+			<Trazo x={36.89} y={403.6} w={31.33} grosor={0.5} fondo={NEGRO} />
+			<RenglonMoto b={415.73} texto={EJES.rendimiento} raya={[156.76, 418.97]} />
+			<RenglonMoto b={443.65} texto={EJES.fuerza} raya={[156.73, 447.12]} />
+			<RenglonMoto b={457.58} texto={EJES.resistencia} raya={[156.7, 460.49]} />
+			<RenglonMoto x={41.22} b={471.49} texto={EJES.ovalidad} raya={[156.71, 474.41]} />
+		</>
+	);
+}
+
+/** Columna derecha de la moto: luxómetro, sonómetro y gases (sin diésel). */
+function ColumnaDerechaMoto() {
+	const C = COLUMNA_DERECHA;
+	const separador = (y, x = 416.52, w = 149.08) => <Trazo x={x} y={y} w={w} fondo={degradado(AZUL)} />;
+	const raya = (x, y) => <Linea x={x} y={y} w={23.57} />;
+	const franja = (y) => <Franja x={416.55} y={y} w={149.05} h={12.96} fondo={degradado(AZUL_A_TRANSPARENTE, 'left')} />;
+	return (
+		<>
+			<Recuadro x={411.84} y={206.35} w={162.04} h={352.53} grosor={0.75} degradadoBorde={degradado(AZUL)} />
+			{/* Luxómetro */}
+			{franja(209.99)}
+			<Texto x={421.97} b={219.54}>{C.luxometroMoto}</Texto>
+			{separador(222.81, 416.9, 148.7)}
+			<Texto x={417.32} b={232.67}>{C.intensidad}</Texto>
+			{separador(234.98)}
+			<Texto x={426.27} b={258.86}>{C.baja}</Texto>
+			{raya(464, 258.79)}
+			<Texto x={425.91} b={275.08}>{C.alta}</Texto>
+			{raya(464, 275.08)}
+			<Texto x={427.82} b={291.44}>{C.aux}</Texto>
+			{raya(464, 291.37)}
+			<Texto x={420.89} b={312.85}>{C.alineacionLuces}</Texto>
+			{separador(316.17)}
+			<Texto x={422.71} b={338.05}>{C.vertical}</Texto>
+			{raya(464.62, 337.98)}
+			<Texto x={417.46} b={354.34}>{C.horizontal}</Texto>
+			{raya(464.62, 354.27)}
+			{/* Sonómetro */}
+			{franja(371.76)}
+			<Texto x={420.66} b={380.29}>{C.sonometro}</Texto>
+			{separador(385.56, 416.9, 148.7)}
+			<Texto x={445.3} b={396.75}>{C.intensidadSonora[0]}</Texto>
+			<Texto x={451.44} b={405.77}>{C.intensidadSonora[1]}</Texto>
+			{raya(491.28, 405.7)}
+			{/* Gases */}
+			{franja(416.78)}
+			<Texto x={419.44} b={425.32}>{C.gases}</Texto>
+			{separador(429.51, 416.9, 148.7)}
+			<Texto x={419.71} b={440.44}>{C.naftaGas}</Texto>
+			{separador(443.38)}
+			<Texto x={456.29} b={456.27}>{C.co}</Texto>
+			{raya(491.48, 456.19)}
+			<Texto x={451.65} b={472.55}>{C.hc}</Texto>
+			{raya(491.48, 472.48)}
+			<Texto x={450.1} b={488.81}>{C.nox}</Texto>
+			{raya(491.48, 488.73)}
+		</>
+	);
+}
+
 /**
  * La hoja de fondo del informe.
  *
  * @param {{tipo: string}} props Tipo de vehículo ('Auto', 'Camioneta',
- *   'Camion' o 'Minibus'), para elegir el dibujo.
+ *   'Camion', 'Minibus' o 'Moto'): elige la hoja y el dibujo.
  */
 function FondoInforme({ tipo }) {
 	const vehiculo = VEHICULOS[tipo] ?? VEHICULOS.Auto;
@@ -409,11 +509,21 @@ function FondoInforme({ tipo }) {
 				<Encabezado />
 				<DatosVehiculo />
 				<RecuadroFoto />
-				<Resultados />
-				<Alineacion />
-				<EjeDelantero />
-				<EjeTrasero />
-				<ColumnaDerecha />
+				{tipo === 'Moto' ? (
+					<>
+						<Resultados dx={0.34} dy={0.49} />
+						<EjesMoto />
+						<ColumnaDerechaMoto />
+					</>
+				) : (
+					<>
+						<Resultados />
+						<Alineacion />
+						<EjeDelantero />
+						<EjeTrasero />
+						<ColumnaDerecha />
+					</>
+				)}
 				<img className="fi-caja" src={vehiculo.src} alt="" style={{ left: vx, top: vy, width: vw, height: vh }} />
 			</div>
 		</div>

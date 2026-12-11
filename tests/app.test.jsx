@@ -125,12 +125,19 @@ describe('hoja del informe en HTML (FondoInforme.jsx)', () => {
 		expect(dibujos.size).toBe(4);
 	});
 
-	test('la moto todavía usa su imagen de fondo', () => {
+	test('la moto tiene su propia hoja: una rueda por eje, sin diésel ni alineación', () => {
 		const app = abrirApp();
 		elegir(app, 'Moto');
-		expect(fondo(app)).toBeNull();
-		expect(app.querySelector('.report-img')).not.toBeNull();
-		expect(app.querySelector('.mail-turnos').textContent).toBe('turnos@bubatec.com');
+		expect(fondo(app)).not.toBeNull();
+		expect(app.querySelector('.report-img')).toBeNull();
+		const texto = fondo(app).textContent;
+		expect(texto).toContain('turnos@bubatec.com');
+		expect(texto).toContain('Luxometro (Kcd)');
+		expect(texto).toContain('EJE TRASERO');
+		expect(texto).not.toContain('Freno de mano:');
+		expect(texto).not.toContain('OPACIDAD');
+		expect(texto).not.toContain('ALINEACIÓN');
+		expect(texto).not.toContain('Diferencia');
 	});
 });
 

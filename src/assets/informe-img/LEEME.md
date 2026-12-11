@@ -1,17 +1,16 @@
 # Dibujos del informe
 
-## Los que se usan hoy (se van a reemplazar)
+## Los dibujos originales (ya no los usa la app)
 
 `informe-auto.svg`, `informe-camioneta.svg`, `informe-camion.svg`,
-`informe-minibus.svg` e `informe-moto.svg` son el fondo completo del informe de
-cada tipo de vehículo: encabezado, recuadros, títulos, el dibujo del vehículo y
-la tabla de referencias. **Todo el texto está convertido en curvas**, así que
-no se puede editar. Los valores del .txt se ubican encima, en posiciones fijas
-(ver `src/styles/informeStyle.scss`).
+`informe-minibus.svg` e `informe-moto.svg` eran el fondo completo del informe de
+cada tipo de vehículo, con **todo el texto convertido en curvas** (no se podía
+editar). Desde el informe en HTML, la hoja la dibuja
+`src/components/main/FondoInforme.jsx` y los textos están en
+`src/components/main/textosInforme.js`.
 
-El plan es rearmar el informe en HTML, con todos los textos editables. De estos
-dibujos solo se reutilizan el logo y el vehículo de cada tipo, que están
-recortados en los archivos de abajo.
+Estos archivos quedan solo como fuente de los recortes de abajo y como
+referencia de cómo era la hoja (las medidas de FondoInforme.jsx salen de acá).
 
 ## Recortes (paso 1 del informe en HTML)
 

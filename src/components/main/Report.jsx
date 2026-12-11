@@ -18,7 +18,6 @@
  * =============================================================================
  */
 import React from 'react';
-import motoReport from '../../assets/informe-img/informe-moto.svg';
 import FondoInforme from './FondoInforme';
 import '../../styles/fondoInforme.scss';
 import DefectList from './DefectList';
@@ -42,14 +41,6 @@ import {
 	formatearFecha,
 	esFechaValida,
 } from './evaluaciones';
-
-/**
- * Imagen de fondo del informe de la moto. Los demás tipos usan la hoja en
- * HTML (FondoInforme.jsx).
- */
-const IMAGEN_DEL_INFORME = {
-	Moto: motoReport,
-};
 
 /**
  * Muestra la calificación de una medición: la letra (A, L, M o G) con la
@@ -263,20 +254,10 @@ function Report(props) {
 			{/* --- El informe (lo que se imprime) ------------------------------ */}
 			<section className="finalReport print">
 				<>
-					{/* Fondo: la hoja con los casilleros vacíos. Auto, camioneta, camión
-					    y colectivo usan la hoja en HTML (FondoInforme.jsx), con los
-					    textos editables. La moto todavía usa su imagen. */}
-					{tipo === 'Moto' ? (
-						<img className="report-img" src={IMAGEN_DEL_INFORME.Moto} alt="Report background mold" />
-					) : (
-						<FondoInforme tipo={tipo} />
-					)}
+					{/* Fondo: la hoja con los casilleros vacíos, en HTML y con los
+					    textos editables (ver FondoInforme.jsx y textosInforme.js). */}
+					<FondoInforme tipo={tipo} />
 					<img className="car-photo" src={imgUpload} alt="Foto del vehiculo" />
-					{/* Mail de la franja de arriba de la moto. En el dibujo decía
-					    "info@bubatec.com" (estaba mal); se borró del dibujo y se escribe
-					    acá, con la misma letra (Roboto) y tamaño. En la hoja en HTML el
-					    mail ya es un texto (ver textosInforme.js). */}
-					{tipo === 'Moto' && <p className="mail-turnos">turnos@bubatec.com</p>}
 
 					{/* Mediciones: sin .txt no se muestra nada. Cada casillero tiene
 					    el valor medido (item.ruta) y, al lado, su calificación
