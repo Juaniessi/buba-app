@@ -33,13 +33,7 @@
 	position: relative;
 	// La hoja de fondo (con recuadros, títulos y nombres de los casilleros) es
 	// HTML: ver FondoInforme.jsx y fondoInforme.scss.
-	// Foto del vehículo, en el recuadro de arriba a la derecha.
-	.car-photo {
-		position: absolute;
-		width: 188px;
-		top: 43px;
-		left: 495px;
-	}
+	// La foto del vehículo va dentro de la hoja (FondoInforme.jsx, RecuadroFoto).
 
 	// Todos los valores (<p>) y calificaciones (<span>) van con posición fija.
 	p {

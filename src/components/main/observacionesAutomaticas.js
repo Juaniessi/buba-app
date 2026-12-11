@@ -42,6 +42,7 @@ import {
 	evaluarHC,
 	evaluarHCMoto,
 	evaluarMayorOIgual,
+	limiteOvalidad,
 	evaluarMenorOIgual,
 	evaluarRango,
 	evaluarRuido,
@@ -283,6 +284,8 @@ function reglasAuto(datos, { tipo, truckSize, transmisionType }) {
 
 	// --- Ovalidad y resistencia a la rodadura, por rueda --------------------
 	// Las 4 ruedas en orden: delantera izq, delantera der, trasera izq, trasera der.
+	// La ovalidad de un camión grande tiene sus propios límites (limiteOvalidad).
+	const conQueLimite = (limite) => (limite === 'brakeOval' ? limiteOvalidad(truckSize) : limite);
 	const porRueda = (limite, seccion, frases, excepciones) =>
 		[
 			[del, 'Izquierdo'],
@@ -291,7 +294,7 @@ function reglasAuto(datos, { tipo, truckSize, transmisionType }) {
 			[tra, 'Derecho'],
 		].map(([eje, lado], i) =>
 			siFalla(
-				si(valorDe(eje, limite, lado), (v) => evaluarMayorOIgual(v, limite, excepciones)),
+				si(valorDe(eje, limite, lado), (v) => evaluarMayorOIgual(v, conQueLimite(limite), excepciones)),
 				'freno',
 				seccion,
 				frases[i]
@@ -310,7 +313,7 @@ function reglasAuto(datos, { tipo, truckSize, transmisionType }) {
 		obs.push(diferencia(tercero, 'brakeDifTra', 'difFreTraRi', 'difFreTraRd'));
 		obs.push(fuerzaMinima(tercero, 'freTraFueMin'));
 		for (const [lado, sufijo] of [['Izquierdo', 'Izq'], ['Derecho', 'Der']]) {
-			obs.push(siFalla(si(valorDe(tercero, 'brakeOval', lado), (v) => evaluarMayorOIgual(v, 'brakeOval')), 'freno', 'ovalAlab', `ovalAlabTra${sufijo}`));
+			obs.push(siFalla(si(valorDe(tercero, 'brakeOval', lado), (v) => evaluarMayorOIgual(v, limiteOvalidad(truckSize))), 'freno', 'ovalAlab', `ovalAlabTra${sufijo}`));
 			obs.push(
 				siFalla(
 					si(valorDe(tercero, 'brakeResist', lado), (v) => evaluarMayorOIgual(v, 'brakeResist', { truckSize, transmisionType })),

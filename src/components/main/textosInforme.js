@@ -27,7 +27,7 @@ export const ENCABEZADO = {
 };
 
 /** Recuadro de la foto, cuando todavía no se cargó ninguna. */
-export const SIN_FOTO = 'foto del auto';
+export const SIN_FOTO = 'Foto del vehículo';
 
 /** Renglón de datos del vehículo, debajo de la franja azul. */
 export const DATOS_VEHICULO = {

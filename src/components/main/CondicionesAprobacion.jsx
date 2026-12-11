@@ -72,6 +72,7 @@ const FILAS_AUTO = [
 	['Diferencia de frenado, eje trasero y freno de mano (%)', ...mayor('brakeDifTra')],
 	['Fuerza mínima por eje (suma de las dos ruedas)', '—', `< ${num(FUERZA_MINIMA_KN)} kN`, '—'],
 	['Ovalidad o alabeo, por rueda', ...mayor('brakeOval')],
+	['Ovalidad o alabeo, camión o colectivo con "No susp. ni Rueda frenada"', ...mayor('brakeOvalCamionGrande')],
 	['Resistencia a la rodadura, por rueda (no aplica a 4x4 ni camión grande)', ...mayor('brakeResist')],
 	['Suspensión, por rueda (%) (no aplica a camión grande)', ...rango('susp')],
 	['Alineación, por eje (m/km)', ...rango('alin')],

@@ -104,6 +104,21 @@ Comandos: `npm start` (servidor en `http://localhost:3000/buba-app/`),
   frases que el eje trasero**. Si los dos ejes dan la misma frase, queda una
   sola, con la severidad más grave.
 
+**Opciones por tipo de vehículo** (se vuelven a su valor inicial al cambiar
+de tipo). Al cambiar una opción, o el tipo, con un .txt ya cargado, las
+observaciones automáticas se rehacen solas; las manuales no se tocan. Esto es
+así desde el 11/12/2026: antes había que tocar "Regenerar", y por eso un
+camión con "No susp. ni Rueda frenada" seguía en Rechazado.
+- **Camión y colectivo, "No susp. ni Rueda frenada"** (`bigTruck`): no
+  califica la suspensión ni la resistencia a la rodadura (quedan A). La
+  **ovalidad usa otros límites: Leve desde 60, Moderado desde 85, Grave desde
+  95** (`brakeOvalCamionGrande`, `limiteOvalidad`). Sin la opción, la ovalidad
+  común es 35 / 50 / 90.
+- **Auto y camioneta, "Integral"** (`4x4`): solo descuenta la resistencia a
+  la rodadura. Todo lo demás se califica igual.
+- **Moto, 2 o 4 tiempos**: cambia el límite de HC, y con eso puede cambiar el
+  resultado.
+
 **Resultado automático**: un Grave → Rechazado; un Moderado → Condicional;
 si no, Apto. Si el operador elige el resultado a mano, pasa a manual.
 
@@ -152,6 +167,10 @@ vehículos**.
 - La hoja está en las unidades del dibujo original (A4 en puntos, 595,28 ×
   841,89) y se escala a 698 px. Para pasar de unidades a px:
   **px ≈ 11 + unidades × 1,17256**.
+- **Recuadro de la foto**: 16:9, porque las fotos son de 1920 × 1080, y del
+  alto de la franja azul (`RECUADRO_FOTO` en `FondoInforme.jsx`). Antes era
+  4:3 y bajaba hasta el renglón de la patente. La foto va dentro de la hoja
+  y lo llena; sin foto dice "Foto del vehículo".
 - Las posiciones se midieron sobre el SVG viejo con `getBoundingClientRect`.
   `getBBox` no sirve, porque ignora el `transform` del propio elemento.
 - **3 ejes**:

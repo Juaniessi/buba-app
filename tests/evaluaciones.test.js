@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { procesarTextoTxt } from '../src/components/txt-navegator/fileAnalizer.js';
-import {
+import { limiteOvalidad,
 	CALIFICACION,
 	evaluarMenorOIgual,
 	evaluarMayorOIgual,
@@ -383,5 +383,30 @@ describe('formatearFecha', () => {
 	test('día/mes/año sin ceros adelante', () => {
 		expect(formatearFecha(new Date(2022, 6, 8))).toBe('8/7/2022');
 		expect(formatearFecha(new Date(2023, 11, 31))).toBe('31/12/2023');
+	});
+});
+
+describe('ovalidad de camión grande ("No susp. ni Rueda frenada")', () => {
+	test('limiteOvalidad elige la fila según el tamaño', () => {
+		expect(limiteOvalidad('bigTruck')).toBe('brakeOvalCamionGrande');
+		expect(limiteOvalidad('smallTruck')).toBe('brakeOval');
+		expect(limiteOvalidad(undefined)).toBe('brakeOval');
+	});
+
+	test.each([
+		[59.9, 'A'],
+		[60, 'L'],
+		[84.9, 'L'],
+		[85, 'M'],
+		[94.9, 'M'],
+		[95, 'G'],
+	])('%s → %s', (valor, letra) => {
+		expect(evaluarMayorOIgual(valor, 'brakeOvalCamionGrande').letra).toBe(letra);
+	});
+
+	test('la común no cambia: 35 / 50 / 90', () => {
+		expect(evaluarMayorOIgual(35, 'brakeOval').letra).toBe('L');
+		expect(evaluarMayorOIgual(50, 'brakeOval').letra).toBe('M');
+		expect(evaluarMayorOIgual(90, 'brakeOval').letra).toBe('G');
 	});
 });

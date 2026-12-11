@@ -996,3 +996,68 @@ describe('condiciones de aprobación: imprimir', () => {
 		imprimir.mockRestore();
 	});
 });
+
+describe('camión grande: "No susp. ni Rueda frenada" (SFF-7733)', () => {
+	const marcado = (app) => app.querySelector('input[name="dateCalcBtn"]:checked')?.id;
+	const filas = (app) => [...app.querySelectorAll('tr.item-lista')].map((f) => f.textContent);
+
+	test('elegida después de cargar el .txt, rehace las observaciones y el resultado', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		// Normal: la resistencia a la rodadura delantera izquierda (4,02) es Grave.
+		expect(marcado(app)).toBe('Rechazado');
+		expect(filas(app).some((f) => f.includes('Resistencia a la rodadura'))).toBe(true);
+
+		elegir(app, 'bigTruck');
+		// Sin resistencia a la rodadura ni suspensión, y la ovalidad con los
+		// límites de camión grande (60 / 85 / 95): 80,7 y 84,75 son Leve.
+		expect(filas(app).some((f) => f.includes('Resistencia a la rodadura'))).toBe(false);
+		expect(filas(app).some((f) => f.includes('amortiguadores'))).toBe(false);
+		const ovalidad = filas(app).filter((f) => f.includes('Ovalidad o alabeo'));
+		expect(ovalidad.length).toBeGreaterThan(0);
+		expect(ovalidad.every((f) => f.includes('Leve'))).toBe(true);
+		expect(marcado(app)).toBe('Apto');
+		// En la hoja, la ovalidad del tercer eje (81,42) también pasa a L.
+		expect(app.querySelector('.eje3 .e3-oval-izq-eval').textContent).toBe('L');
+
+		// Y al volver a Normal, vuelve todo.
+		elegir(app, 'smallTruck');
+		expect(marcado(app)).toBe('Rechazado');
+	});
+
+	test('cambiar el tipo de vehículo con el .txt cargado rehace las observaciones', async () => {
+		const app = abrirApp();
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		// Como auto, la diferencia del tercer eje (13 %) no cuenta.
+		expect(filas(app).some((f) => f.includes('rueda derecha frena menos'))).toBe(false);
+		elegir(app, 'Camion');
+		expect(filas(app).some((f) => f.includes('rueda derecha frena menos'))).toBe(true);
+	});
+});
+
+describe('recuadro de la foto', () => {
+	test('sin foto: un solo texto, "Foto del vehículo"', () => {
+		const app = abrirApp();
+		const hoja = app.querySelector('.fondo-informe');
+		expect(hoja.textContent.match(/Foto del vehículo/g)).toHaveLength(1);
+		expect(app.querySelector('.fi-foto')).toBeNull();
+		expect(app.textContent).not.toContain('foto del auto');
+	});
+
+	test('con foto: la foto ocupa el recuadro 16:9 y el texto se va', async () => {
+		const app = abrirApp();
+		const foto = new File(['x'], 'foto.jpg', { type: 'image/jpeg' });
+		globalThis.URL.createObjectURL ??= () => 'blob:foto';
+		fireEvent.change(app.querySelector('#image_uploads'), { target: { files: [foto] } });
+		const img = await waitFor(() => {
+			const i = app.querySelector('.fi-foto');
+			expect(i).not.toBeNull();
+			return i;
+		});
+		const ancho = parseFloat(img.style.width);
+		const alto = parseFloat(img.style.height);
+		expect(ancho / alto).toBeCloseTo(16 / 9, 2);
+		expect(app.querySelector('.fondo-informe').textContent).not.toContain('Foto del vehículo');
+	});
+});

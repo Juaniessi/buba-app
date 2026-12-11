@@ -291,6 +291,9 @@ function Main() {
 	 * - Si se pasa de moto a otro tipo, o al revés, borra el informe y los
 	 *   defectos: la moto tiene otro formato de informe y hay que volver a
 	 *   cargar el .txt.
+	 * - Si no, y ya hay un .txt cargado, rehace las observaciones automáticas
+	 *   para el tipo nuevo (cambian, por ejemplo, el tercer eje y el límite de
+	 *   ruido). Las que cargó la persona no se tocan.
 	 *
 	 * @param {{value: string, label: string}} item La opción elegida.
 	 */
@@ -304,6 +307,8 @@ function Main() {
 		if (tipo === 'Moto' || item.value === 'Moto') {
 			cambios.lista = [];
 			cambios.reportArray = '';
+		} else if (txtRender) {
+			cambios.lista = lista.filter((o) => !o.automatica).concat(automaticasDe(txtRender, cambios));
 		}
 		actualizar(cambios);
 	};
@@ -357,15 +362,41 @@ function Main() {
 	 * están elegidas ahora (tipo de vehículo, tamaño de camión, tracción, motor).
 	 *
 	 * @param {object} datos Los datos del .txt.
+	 * @param {object} [cambios] Opciones que se están cambiando en este momento
+	 *   (todavía no están en el estado), por ejemplo { truckSize: item } o
+	 *   { tipo: 'Camion' }.
 	 * @returns {object[]}
 	 */
-	const automaticasDe = (datos) =>
+	const automaticasDe = (datos, cambios = {}) =>
 		generarObservacionesAutomaticas(datos, {
-			tipo,
-			truckSize: truckSize.value,
-			transmisionType: transmisionType.value,
-			engineType: engineType.value,
+			tipo: cambios.tipo ?? tipo,
+			truckSize: (cambios.truckSize ?? truckSize).value,
+			transmisionType: (cambios.transmisionType ?? transmisionType).value,
+			engineType: (cambios.engineType ?? engineType).value,
 		});
+
+	/**
+	 * Cambia una opción que afecta la calificación (tamaño de camión, tracción o
+	 * motor) y, si ya hay un .txt cargado, rehace las observaciones automáticas
+	 * con la opción nueva. Las que cargó la persona no se tocan.
+	 *
+	 * Antes (hasta el 11/12/2026) había que tocar "Regenerar": si se elegía
+	 * "No susp. ni Rueda frenada" después de cargar el .txt, el informe pasaba
+	 * a mostrar A pero en la lista quedaba, por ejemplo, la resistencia a la
+	 * rodadura como Grave, y el resultado seguía en Rechazado.
+	 *
+	 * @param {object} cambios Por ejemplo { truckSize: item }.
+	 */
+	const cambiarOpcion = (cambios) => {
+		if (!txtRender) {
+			actualizar(cambios);
+			return;
+		}
+		actualizar({
+			...cambios,
+			lista: lista.filter((item) => !item.automatica).concat(automaticasDe(txtRender, cambios)),
+		});
+	};
 
 	/**
 	 * Botón "Regenerar observaciones automáticas": después de confirmar el
@@ -530,7 +561,7 @@ function Main() {
 												id={item.value}
 												value={item.value}
 												checked={engineType.value === item.value}
-												onChange={() => actualizar({ engineType: item })}
+												onChange={() => cambiarOpcion({ engineType: item })}
 											/>
 											{item.label}
 										</label>
@@ -549,7 +580,7 @@ function Main() {
 												id={item.value}
 												value={item.value}
 												checked={truckSize.value === item.value}
-												onChange={() => actualizar({ truckSize: item })}
+												onChange={() => cambiarOpcion({ truckSize: item })}
 											/>
 											{item.label}
 										</label>
@@ -568,7 +599,7 @@ function Main() {
 												id={item.value}
 												value={item.value}
 												checked={transmisionType.value === item.value}
-												onChange={() => actualizar({ transmisionType: item })}
+												onChange={() => cambiarOpcion({ transmisionType: item })}
 											/>
 											{item.label}
 										</label>
