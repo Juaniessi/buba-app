@@ -87,6 +87,8 @@ export const EJES = {
 /** Columna derecha: luxómetro, sonómetro y gases. */
 export const COLUMNA_DERECHA = {
 	luxometro: 'Luxometro [Kcd]',
+	/** En la hoja de la moto, el dibujo original lo tenía con paréntesis. */
+	luxometroMoto: 'Luxometro (Kcd)',
 	intensidad: 'Intensidad Lumínica',
 	izquierda: 'IZQUIERDA',
 	derecha: 'DERECHA',
