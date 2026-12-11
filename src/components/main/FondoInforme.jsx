@@ -213,13 +213,9 @@ function DatosVehiculo() {
 		<>
 			<Recuadro x={13.81} y={98.07} w={566.86} h={35.57} degradadoBorde={degradado(AZUL)} />
 			<Texto x={22.85} b={119.07} t={t} color={CASI_NEGRO}>{DATOS_VEHICULO.patente}</Texto>
-			<Linea x={57.44} y={118.52} w={48.69} grosor={0.66} color={CASI_NEGRO} />
 			<Texto x={110.68} b={119.07} t={t} color={CASI_NEGRO}>{DATOS_VEHICULO.marca}</Texto>
-			<Linea x={146.28} y={118.52} w={81.18} grosor={0.66} color={CASI_NEGRO} />
 			<Texto x={229.79} b={119.07} t={t} color={CASI_NEGRO}>{DATOS_VEHICULO.modelo}</Texto>
-			<Linea x={270.22} y={118.52} w={69} grosor={0.66} color={CASI_NEGRO} />
 			<Texto x={343.77} b={119.07} t={t} color={CASI_NEGRO}>{DATOS_VEHICULO.km}</Texto>
-			<Linea x={367.48} y={118.52} w={44.63} grosor={0.66} color={CASI_NEGRO} />
 		</>
 	);
 }
@@ -291,11 +287,9 @@ function Alineacion({ bajar = 0 }) {
 		<>
 			<Recuadro x={187.95} y={199.38} w={126.46} h={18.91} grosor={0.75} lados="tlr" degradadoBorde={degradado(AZUL)} />
 			<Texto x={155.82} b={193.26}>{ALINEACION.delantera}</Texto>
-			<Linea x={274.31} y={193.27} w={30.32} />
 			<div className="fi-grupo" style={{ transform: `translate(0px, ${bajar}px)` }}>
 				<Recuadro x={187.95} y={518.25} w={126.46} h={18.91} grosor={0.75} lados="lbr" degradadoBorde={degradado(AZUL, 'left')} />
 				<Texto x={160.37} b={554.15}>{ALINEACION.trasera}</Texto>
-				<Linea x={268.1} y={554.15} w={30.31} />
 			</div>
 		</>
 	);
@@ -315,15 +309,13 @@ function FranjaEje({ y, titulo, xTitulo, anchoTitulo }) {
 	);
 }
 
-/** Un renglón de un eje: etiqueta y raya(s) para el valor de cada lado. */
-function Renglon({ x = 41.05, b, texto, izq, der }) {
-	return (
-		<>
-			<Texto x={x} b={b}>{texto}</Texto>
-			{izq && <Linea x={izq[0]} y={izq[1]} w={23.57} />}
-			{der && <Linea x={der[0]} y={der[1]} w={23.58} />}
-		</>
-	);
+/**
+ * Un renglón de un eje: la etiqueta. Las rayas de los valores van aparte, en
+ * píxeles (ver RayasDeCasilleros); izq y der quedan como referencia de
+ * dónde estaban en el dibujo original.
+ */
+function Renglon({ x = 41.05, b, texto }) {
+	return <Texto x={x} b={b}>{texto}</Texto>;
 }
 
 /** Bloque del eje delantero. */
@@ -419,7 +411,6 @@ function FranjaDerecha({ y, b, texto }) {
 function ColumnaDerecha() {
 	const C = COLUMNA_DERECHA;
 	const separador = (y, x = 416.18, w = 149.08) => <Trazo x={x} y={y} w={w} fondo={degradado(AZUL)} />;
-	const raya = (x, y) => <Linea x={x} y={y} w={23.57} />;
 	return (
 		<>
 			<Recuadro x={411.5} y={201.86} w={162.04} h={352.53} grosor={0.75} degradadoBorde={degradado(AZUL)} />
@@ -431,46 +422,31 @@ function ColumnaDerecha() {
 			<Texto x={480.88} b={242.16}>{C.izquierda}</Texto>
 			<Texto x={533.07} b={242.16}>{C.derecha}</Texto>
 			<Texto x={425.93} b={258.37}>{C.baja}</Texto>
-			{raya(463.66, 258.3)}
-			{raya(514.96, 258.3)}
 			<Texto x={425.57} b={274.59}>{C.alta}</Texto>
-			{raya(463.66, 274.59)}
-			{raya(514.96, 274.59)}
 			<Texto x={427.48} b={290.95}>{C.aux}</Texto>
-			{raya(463.66, 290.88)}
-			{raya(514.96, 290.88)}
 			<Texto x={420.55} b={308.27}>{C.alineacionLuces}</Texto>
 			{separador(311.68)}
 			<Texto x={481.49} b={321.35}>{C.izquierda}</Texto>
 			<Texto x={533.69} b={321.35}>{C.derecha}</Texto>
 			<Texto x={422.37} b={337.56}>{C.vertical}</Texto>
-			{raya(464.28, 337.49)}
-			{raya(515.58, 337.49)}
 			<Texto x={417.12} b={353.85}>{C.horizontal}</Texto>
-			{raya(464.28, 353.78)}
-			{raya(515.58, 353.78)}
 			{/* Sonómetro */}
 			<FranjaDerecha y={367.27} b={375.8} texto={[420.31, C.sonometro]} />
 			{separador(381.07, 416.56, 148.7)}
 			<Texto x={444.96} b={395.25}>{C.intensidadSonora[0]}</Texto>
 			<Texto x={451.1} b={404.28}>{C.intensidadSonora[1]}</Texto>
-			{raya(490.94, 404.2)}
 			{/* Gases */}
 			<FranjaDerecha y={412.29} b={420.83} texto={[419.1, C.gases]} />
 			{separador(425.02, 416.56, 148.7)}
 			<Texto x={419.37} b={435.94}>{C.naftaGas}</Texto>
 			{separador(438.89)}
 			<Texto x={455.95} b={456.78}>{C.co}</Texto>
-			{raya(491.14, 456.7)}
 			<Texto x={451.31} b={473.06}>{C.hc}</Texto>
-			{raya(491.14, 472.99)}
 			<Texto x={449.76} b={489.31}>{C.nox}</Texto>
-			{raya(491.14, 489.24)}
 			<Texto x={419.36} b={504.14}>{C.diesel}</Texto>
 			{separador(507.45)}
 			<Texto x={445.71} b={521.34}>{C.opacidad[0]}</Texto>
 			<Texto x={446.32} b={530.34}>{C.opacidad[1]}</Texto>
-			{raya(491.73, 529.27)}
 		</>
 	);
 }
@@ -480,14 +456,9 @@ function ColumnaDerecha() {
 //  cambia: un solo casillero por renglón (una sola rueda), sin alineación al
 //  paso, sin la fila de diferencia, sin freno de mano y sin diésel.
 
-/** Un renglón de un eje de la moto: etiqueta y una raya para el valor. */
-function RenglonMoto({ x = 41.39, b, texto, raya }) {
-	return (
-		<>
-			<Texto x={x} b={b}>{texto}</Texto>
-			<Linea x={raya[0]} y={raya[1]} w={23.57} />
-		</>
-	);
+/** Un renglón de un eje de la moto: la etiqueta (la raya, en RayasDeCasilleros). */
+function RenglonMoto({ x = 41.39, b, texto }) {
+	return <Texto x={x} b={b}>{texto}</Texto>;
 }
 
 /** Ejes delantero y trasero de la moto. */
@@ -522,7 +493,6 @@ function EjesMoto() {
 function ColumnaDerechaMoto() {
 	const C = COLUMNA_DERECHA;
 	const separador = (y, x = 416.52, w = 149.08) => <Trazo x={x} y={y} w={w} fondo={degradado(AZUL)} />;
-	const raya = (x, y) => <Linea x={x} y={y} w={23.57} />;
 	const franja = (y) => <Franja x={416.55} y={y} w={149.05} h={12.96} fondo={degradado(AZUL_A_TRANSPARENTE, 'left')} />;
 	return (
 		<>
@@ -534,24 +504,18 @@ function ColumnaDerechaMoto() {
 			<Texto x={417.32} b={232.67}>{C.intensidad}</Texto>
 			{separador(234.98)}
 			<Texto x={426.27} b={258.86}>{C.baja}</Texto>
-			{raya(464, 258.79)}
 			<Texto x={425.91} b={275.08}>{C.alta}</Texto>
-			{raya(464, 275.08)}
 			<Texto x={427.82} b={291.44}>{C.aux}</Texto>
-			{raya(464, 291.37)}
 			<Texto x={420.89} b={312.85}>{C.alineacionLuces}</Texto>
 			{separador(316.17)}
 			<Texto x={422.71} b={338.05}>{C.vertical}</Texto>
-			{raya(464.62, 337.98)}
 			<Texto x={417.46} b={354.34}>{C.horizontal}</Texto>
-			{raya(464.62, 354.27)}
 			{/* Sonómetro */}
 			{franja(371.76)}
 			<Texto x={420.66} b={380.29}>{C.sonometro}</Texto>
 			{separador(385.56, 416.9, 148.7)}
 			<Texto x={445.3} b={396.75}>{C.intensidadSonora[0]}</Texto>
 			<Texto x={451.44} b={405.77}>{C.intensidadSonora[1]}</Texto>
-			{raya(491.28, 405.7)}
 			{/* Gases */}
 			{franja(416.78)}
 			<Texto x={419.44} b={425.32}>{C.gases}</Texto>
@@ -559,13 +523,141 @@ function ColumnaDerechaMoto() {
 			<Texto x={419.71} b={440.44}>{C.naftaGas}</Texto>
 			{separador(443.38)}
 			<Texto x={456.29} b={456.27}>{C.co}</Texto>
-			{raya(491.48, 456.19)}
 			<Texto x={451.65} b={472.55}>{C.hc}</Texto>
-			{raya(491.48, 472.48)}
 			<Texto x={450.1} b={488.81}>{C.nox}</Texto>
-			{raya(491.48, 488.73)}
 		</>
 	);
+}
+
+// --- Rayas de los casilleros ------------------------------------------------------
+//  Van en píxeles, fuera del lienzo escalado: dentro del lienzo cada raya
+//  medía unos 0,6 px y caía entre dos píxeles, y el navegador a veces no la
+//  dibujaba (faltaban rayas). Acá cada raya mide 1 px justo, es gris (50 %) y
+//  se ubica por el valor que lleva encima: 2 px debajo de la línea de base
+//  del número. Las calificaciones (A, L, M, G) quedan 1 px por encima de la
+//  raya (informeStyle.scss, `p > span`).
+
+/** Gris de las rayas: negro al 50 %. */
+const GRIS_RAYA = 'rgb(128, 128, 128)';
+
+/** Distancia entre la línea de base del número y su raya, en px. */
+const DEBAJO_DEL_NUMERO = 2;
+
+/** Ancho de las rayas de los valores medidos, en px. */
+const ANCHO_RAYA = 28;
+
+/** Columnas de las rayas, en px desde el borde izquierdo de la hoja (por dentro del borde). */
+const COLUMNA = { izq: 183, der: 378, luzIzq: 544, luzDer: 604, derecha: 576 };
+
+/**
+ * Línea de base, en px, de cada valor (la ponen informeStyle.scss y
+ * Report.jsx). Auto, camión y moto comparten los renglones.
+ */
+const BASE_DE = {
+	datos: 149,
+	alineacionDelantera: 237,
+	alineacionTrasera: 660,
+	peso: 296,
+	suspension: 316,
+	rendimiento: 348,
+	diferencia: 364,
+	fuerza: 379,
+	resistencia: 397,
+	ovalidad: 413,
+	pesoTrasero: 447,
+	suspensionTrasera: 469,
+	rendimientoTrasero: 499,
+	diferenciaTrasera: 515,
+	fuerzaTrasera: 531,
+	resistenciaTrasera: 548,
+	ovalidadTrasera: 564,
+	manoRendimiento: 596,
+	manoDiferencia: 612,
+	manoFuerza: 631,
+	luzBaja: 313,
+	luzAlta: 331,
+	luzAux: 351,
+	luzVertical: 404,
+	luzHorizontal: 424,
+	sonido: 483,
+	co: 545,
+	hc: 565,
+	nox: 585, // hoy sin valor: sigue el paso de CO y HC
+	opacidad: 631,
+	// Tercer eje (camión y colectivo de 3 ejes)
+	pesoTercero: 671,
+	rendimientoTercero: 704,
+	diferenciaTercera: 720,
+	fuerzaTercera: 737,
+	resistenciaTercera: 753,
+	ovalidadTercera: 769,
+};
+
+/** Cuánto baja la alineación trasera con 3 ejes, en px (ver tresEjes.js). */
+const BAJA_ALINEACION_3_EJES = 141;
+
+/**
+ * Las rayas de una hoja: [izquierda px, línea de base del valor px, ancho px].
+ *
+ * @param {'Moto'|string} tipo
+ * @param {boolean} conTercerEje
+ */
+function rayasDeLaHoja(tipo, conTercerEje) {
+	const B = BASE_DE;
+	const { izq, der, luzIzq, luzDer, derecha } = COLUMNA;
+	const datos = [
+		[67, B.datos, 57], // patente
+		[172, B.datos, 95], // marca
+		[317, B.datos, 81], // modelo
+		[431, B.datos, 52], // km
+	];
+	if (tipo === 'Moto') {
+		const ejes = [B.peso, B.suspension, B.rendimiento, B.fuerza, B.resistencia, B.ovalidad, B.pesoTrasero,
+			B.suspensionTrasera, B.rendimientoTrasero, B.fuerzaTrasera, B.resistenciaTrasera, B.ovalidadTrasera];
+		const columna = [B.luzBaja, B.luzAlta, B.luzAux, B.luzVertical, B.luzHorizontal];
+		return [
+			...datos,
+			...ejes.map((b) => [izq, b, ANCHO_RAYA]),
+			...columna.map((b) => [luzIzq, b, ANCHO_RAYA]),
+			...[B.sonido, B.co, B.hc, B.nox].map((b) => [derecha, b, ANCHO_RAYA]),
+		];
+	}
+	// Renglones con valor de los dos lados, y los que tienen uno solo (izquierda).
+	const dosLados = [B.peso, B.suspension, B.fuerza, B.resistencia, B.ovalidad, B.pesoTrasero, B.suspensionTrasera,
+		B.fuerzaTrasera, B.resistenciaTrasera, B.ovalidadTrasera, B.manoFuerza];
+	const unLado = [B.rendimiento, B.diferencia, B.rendimientoTrasero, B.diferenciaTrasera, B.manoRendimiento,
+		B.manoDiferencia];
+	if (conTercerEje) {
+		dosLados.push(B.pesoTercero, B.fuerzaTercera, B.resistenciaTercera, B.ovalidadTercera);
+		unLado.push(B.rendimientoTercero, B.diferenciaTercera);
+	}
+	const luces = [B.luzBaja, B.luzAlta, B.luzAux, B.luzVertical, B.luzHorizontal];
+	return [
+		...datos,
+		[321, B.alineacionDelantera, 37],
+		[314, B.alineacionTrasera + (conTercerEje ? BAJA_ALINEACION_3_EJES : 0), 36],
+		...dosLados.flatMap((b) => [[izq, b, ANCHO_RAYA], [der, b, ANCHO_RAYA]]),
+		...unLado.map((b) => [izq, b, ANCHO_RAYA]),
+		...luces.flatMap((b) => [[luzIzq, b, ANCHO_RAYA], [luzDer, b, ANCHO_RAYA]]),
+		...[B.sonido, B.co, B.hc, B.nox, B.opacidad].map((b) => [derecha, b, ANCHO_RAYA]),
+	];
+}
+
+/**
+ * Las rayas de los casilleros, en píxeles enteros (ver arriba).
+ *
+ * Las columnas ya están medidas desde adentro de la hoja. La línea de base de
+ * los valores se mide desde arriba del informe, y la hoja (.fondo-informe)
+ * empieza 10 px más abajo y tiene 1 px de borde: por eso se le restan 11.
+ */
+function RayasDeCasilleros({ tipo, conTercerEje }) {
+	return rayasDeLaHoja(tipo, conTercerEje).map(([x, base, ancho], i) => (
+		<div
+			key={i}
+			className="fi-raya"
+			style={{ left: x, top: base + DEBAJO_DEL_NUMERO - 11, width: ancho, background: GRIS_RAYA }}
+		/>
+	));
 }
 
 /**
@@ -604,6 +696,7 @@ function FondoInforme({ tipo, tresEjes = false, foto = null }) {
 				)}
 				<img className="fi-caja" src={vehiculo.src} alt="" style={{ left: vx, top: vy, width: vw, height: vh }} />
 			</div>
+			<RayasDeCasilleros tipo={tipo} conTercerEje={conTercerEje} />
 		</div>
 	);
 }

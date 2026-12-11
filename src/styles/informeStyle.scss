@@ -40,6 +40,11 @@
 		position: absolute;
 		font-size: 0.7rem;
 	}
+	// Las calificaciones quedan 1 px por encima de la raya del casillero (la
+	// raya va 2 px debajo de la línea de base del número; ver FondoInforme.jsx).
+	p > span {
+		transform: translateY(-1px);
+	}
 	span {
 		position: absolute;
 		font-size: 0.8rem;
@@ -941,86 +946,87 @@
 // en 185 (calificación en 168) y derecho en 379 (calificación en 410).
 .finalReport .eje3 {
 	.e3-peso-izq {
-		top: 659.74px;
+		top: 660px;
 		left: 185px;
 	}
 	.e3-peso-der {
-		top: 659.74px;
+		top: 660px;
 		left: 379px;
 	}
 	.e3-rend {
-		top: 693.4px;
+		top: 693px;
 		left: 185px;
 	}
 	.e3-rend-eval {
-		top: 693.4px;
+		top: 693px;
 		left: 168px;
 	}
 	.e3-dif {
-		top: 709.44px;
+		top: 709px;
 		left: 185px;
 	}
 	.e3-dif-eval {
-		top: 709.44px;
+		top: 709px;
 		left: 168px;
 	}
 	.e3-fuerza-izq {
-		top: 726.42px;
+		top: 726px;
 		left: 185px;
 	}
 	.e3-fuerza-izq-eval {
-		top: 726.42px;
+		top: 726px;
 		left: 168px;
 	}
 	.e3-fuerza-der {
-		top: 726.42px;
+		top: 726px;
 		left: 379px;
 	}
 	.e3-fuerza-der-eval {
-		top: 726.42px;
+		top: 726px;
 		left: 410px;
 	}
 	.e3-resist-izq {
-		top: 742.09px;
+		top: 742px;
 		left: 185px;
 	}
 	.e3-resist-izq-eval {
-		top: 742.09px;
+		top: 742px;
 		left: 168px;
 	}
 	.e3-resist-der {
-		top: 742.68px;
+		top: 742px;
 		left: 379px;
 	}
 	.e3-resist-der-eval {
-		top: 742.68px;
+		top: 742px;
 		left: 410px;
 	}
 	.e3-oval-izq {
-		top: 758.41px;
+		top: 758px;
 		left: 185px;
 	}
 	.e3-oval-izq-eval {
-		top: 758.41px;
+		top: 758px;
 		left: 168px;
 	}
 	.e3-oval-der {
-		top: 758.99px;
+		top: 758px;
 		left: 379px;
 	}
 	.e3-oval-der-eval {
-		top: 758.99px;
+		top: 758px;
 		left: 410px;
 	}
 }
 
 // Con 3 ejes, lo que está debajo del tercer eje baja lo que ocupa su bloque
-// (ALTO_TERCER_EJE_PX = 140,71 px): la alineación trasera y la tabla de
+// (ALTO_TERCER_EJE_PX = 140,71 px; la alineación, redondeado a 141 px para
+// que el número caiga en un píxel entero, igual que su raya): la alineación trasera y la tabla de
 // observaciones de la hoja 1 (las de las hojas extra quedan donde estaban).
 .finalReport.tres-ejes {
 	.alineation .rear-al,
 	.alineation .rear-al-eval {
-		top: 649px + 140.71px;
+		top: 649px + 141px;
 	}
 	.lista-final {
 		top: 670px + 140.71px;
