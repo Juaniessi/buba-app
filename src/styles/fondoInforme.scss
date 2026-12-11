@@ -52,6 +52,12 @@
 		height: 1px;
 	}
 
+	// Franja gris de un renglón que no se califica (ver RenglonesBloqueados).
+	.fi-bloqueado {
+		position: absolute;
+		mix-blend-mode: multiply;
+	}
+
 	// Cada pieza va en su lugar exacto (posición absoluta).
 	.fi-caja,
 	.fi-texto {

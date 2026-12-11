@@ -1102,3 +1102,30 @@ describe('rayas de los casilleros', () => {
 		}
 	});
 });
+
+describe('renglones que no se califican, en gris', () => {
+	const bloqueados = (app) =>
+		[...app.querySelectorAll('.finalReport.print p.bloqueado')].map((p) => p.className.replace(' bloqueado', ''));
+
+	test('camión de 3 ejes con "No susp. ni Rueda frenada": suspensión y resistencia (también del tercer eje)', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(app.querySelectorAll('.fi-bloqueado')).toHaveLength(0);
+		elegir(app, 'bigTruck');
+		// 2 de suspensión y 3 de resistencia, cada uno con su parte izquierda y derecha.
+		expect(app.querySelectorAll('.fi-bloqueado')).toHaveLength(10);
+		expect(bloqueados(app)).toHaveLength(20);
+		expect(bloqueados(app)).toContain('e3-resist-izq');
+		expect(bloqueados(app)).not.toContain('e3-oval-izq');
+	});
+
+	test('auto con "Integral": solo la resistencia', async () => {
+		const app = abrirApp();
+		await cargarTxt(app, 'KMX-653.txt', 'KMX-653');
+		elegir(app, '4x4');
+		expect(app.querySelectorAll('.fi-bloqueado')).toHaveLength(4);
+		expect(app.querySelectorAll('.resistance-rod p.bloqueado')).toHaveLength(8);
+		expect(app.querySelectorAll('.suspention p.bloqueado')).toHaveLength(0);
+	});
+});

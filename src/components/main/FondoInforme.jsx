@@ -660,6 +660,50 @@ function RayasDeCasilleros({ tipo, conTercerEje }) {
 	));
 }
 
+// --- Renglones que no se califican ---------------------------------------------
+//  Con "No susp. ni Rueda frenada" (camión y colectivo) la suspensión y la
+//  resistencia a la rodadura no se califican; con "Integral" (auto y
+//  camioneta), la resistencia. Esos renglones se tapan con una franja gris,
+//  a cada lado del vehículo, para que se vea que quedaron fuera. La franja
+//  multiplica su gris con lo de abajo, así la etiqueta se sigue leyendo; los
+//  valores se apagan aparte (Report.jsx, clase "bloqueado").
+
+/** Gris de la franja. */
+const GRIS_BLOQUEADO = 'rgb(205, 205, 205)';
+
+/** Las dos partes de la franja (izquierda: etiqueta, nota y valor; derecha: valor y nota), en px. */
+const TRAMOS_BLOQUEADO = [
+	[40, 175],
+	[373, 52],
+];
+
+/**
+ * Franjas grises sobre los renglones que no se califican.
+ *
+ * @param {{suspension?: boolean, resistencia?: boolean}} bloqueados
+ * @param {boolean} conTercerEje
+ */
+function RenglonesBloqueados({ bloqueados, conTercerEje }) {
+	const B = BASE_DE;
+	const bases = [];
+	if (bloqueados.suspension) bases.push(B.suspension, B.suspensionTrasera);
+	if (bloqueados.resistencia) {
+		bases.push(B.resistencia, B.resistenciaTrasera);
+		if (conTercerEje) bases.push(B.resistenciaTercera);
+	}
+	// De 12 px arriba de la línea de base a 4 px abajo (tapa la raya y la
+	// nota); -11 por el lugar de la hoja (ver RayasDeCasilleros).
+	return bases.flatMap((base) =>
+		TRAMOS_BLOQUEADO.map(([x, ancho]) => (
+			<div
+				key={`${base}-${x}`}
+				className="fi-bloqueado"
+				style={{ left: x, top: base - 12 - 11, width: ancho, height: 16, background: GRIS_BLOQUEADO }}
+			/>
+		)),
+	);
+}
+
 /**
  * La hoja de fondo del informe.
  *
@@ -667,8 +711,10 @@ function RayasDeCasilleros({ tipo, conTercerEje }) {
  *   'Camioneta', 'Camion', 'Minibus' o 'Moto'): elige la hoja y el dibujo.
  *   `tresEjes`: camión o colectivo de 3 ejes (ver tresEjes.js).
  *   `foto`: la foto del vehículo que cargó el operador (una URL), o nada.
+ *   `bloqueados`: renglones que no se califican por la opción elegida
+ *   (ver RenglonesBloqueados).
  */
-function FondoInforme({ tipo, tresEjes = false, foto = null }) {
+function FondoInforme({ tipo, tresEjes = false, foto = null, bloqueados = {} }) {
 	const conTercerEje = tresEjes && VEHICULOS_3_EJES[tipo] !== undefined;
 	const vehiculo = (conTercerEje ? VEHICULOS_3_EJES[tipo] : VEHICULOS[tipo]) ?? VEHICULOS.Auto;
 	const [vx, vy, vw, vh] = vehiculo.caja;
@@ -697,6 +743,7 @@ function FondoInforme({ tipo, tresEjes = false, foto = null }) {
 				<img className="fi-caja" src={vehiculo.src} alt="" style={{ left: vx, top: vy, width: vw, height: vh }} />
 			</div>
 			<RayasDeCasilleros tipo={tipo} conTercerEje={conTercerEje} />
+			{tipo !== 'Moto' && <RenglonesBloqueados bloqueados={bloqueados} conTercerEje={conTercerEje} />}
 		</div>
 	);
 }
