@@ -33,7 +33,8 @@ import { radioGeneratorArray } from '../dataArrays/radioBtnDB';
 import copyBtn from '../../assets/copy-regular.svg';
 import { SEVERIDADES, cambiarSeveridad, nuevaObservacion } from './observaciones';
 import { esFraseAutomatica } from './observacionesAutomaticas';
-import { cortarEnHojas, repartirEnHojas } from './hojas';
+import { cortarEnHojas, repartirEnHojas, ESPACIO_HOJA_1 } from './hojas';
+import { ALTO_TERCER_EJE_PX } from './tresEjes';
 import Referencias from './Referencias';
 
 /** Opción "nada elegido" para grupo, sección y descripción. */
@@ -90,6 +91,7 @@ function DefectList(props) {
 		patente,
 		fecha,
 		transportePasajeros,
+		tresEjes = false,
 	} = props;
 
 	// --- Opciones del panel Grupo / Sección / Descripción ---------------------
@@ -168,7 +170,10 @@ function DefectList(props) {
 		];
 		const alturas = filas.map((fila) => fila.getBoundingClientRect().height);
 		const encabezado = tabla.tHead ? tabla.tHead.getBoundingClientRect().height : 0;
-		const nuevo = repartirEnHojas(alturas, { encabezado });
+		// Con 3 ejes, la tabla de la hoja 1 empieza más abajo (ver tresEjes.js):
+		// entran menos observaciones y las demás pasan a la hoja 2.
+		const espacioPrimera = tresEjes ? ESPACIO_HOJA_1 - ALTO_TERCER_EJE_PX : ESPACIO_HOJA_1;
+		const nuevo = repartirEnHojas(alturas, { encabezado, espacioPrimera });
 		if (nuevo.join() !== filasPorHoja.join() && repartos.current.veces < MAX_REPARTOS_SEGUIDOS) {
 			repartos.current.veces++;
 			setFilasPorHoja(nuevo);
@@ -558,7 +563,7 @@ function DefectList(props) {
 							{encabezadoDeTabla()}
 							<tbody>{filas.map(filaDeDefecto)}</tbody>
 						</table>
-						<Referencias />
+						<Referencias transportePasajeros={transportePasajeros} />
 						{transportePasajeros && <div className="marca-de-agua">Transporte de pasajeros</div>}
 					</section>
 				))}

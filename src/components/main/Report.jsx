@@ -18,11 +18,9 @@
  * =============================================================================
  */
 import React from 'react';
-import carReport from '../../assets/informe-img/informe-auto.svg';
-import pickupReport from '../../assets/informe-img/informe-camioneta.svg';
-import truckReport from '../../assets/informe-img/informe-camion.svg';
-import motoReport from '../../assets/informe-img/informe-moto.svg';
-import minibusReport from '../../assets/informe-img/informe-minibus.svg';
+import FondoInforme from './FondoInforme';
+import { mostrarTercerEje } from './tresEjes';
+import '../../styles/fondoInforme.scss';
 import DefectList from './DefectList';
 import Referencias from './Referencias';
 import CondicionesAprobacion from './CondicionesAprobacion';
@@ -44,15 +42,6 @@ import {
 	formatearFecha,
 	esFechaValida,
 } from './evaluaciones';
-
-/** Imagen de fondo del informe según el tipo de vehículo. */
-const IMAGEN_DEL_INFORME = {
-	Auto: carReport,
-	Camioneta: pickupReport,
-	Camion: truckReport,
-	Moto: motoReport,
-	Minibus: minibusReport,
-};
 
 /**
  * Muestra la calificación de una medición: la letra (A, L, M o G) con la
@@ -132,6 +121,9 @@ function Report(props) {
 
 	/** Fecha de la revisión (inicio de la vigencia), o '' si no hay .txt. */
 	const startDate = fechaDeInicio(txtRender);
+
+	/** Camión o colectivo de 3 ejes: suma el bloque del tercer eje (ver tresEjes.js). */
+	const tresEjes = mostrarTercerEje(tipo, txtRender);
 
 	/**
 	 * Las fechas de la franja de arriba: INICIO y FIN.
@@ -264,19 +256,12 @@ function Report(props) {
 				</label>
 			</div>
 			{/* --- El informe (lo que se imprime) ------------------------------ */}
-			<section className="finalReport print">
+			<section className={tresEjes ? 'finalReport print tres-ejes' : 'finalReport print'}>
 				<>
-					{/* Fondo: dibujo del vehículo con los casilleros vacíos */}
-					<img
-						className="report-img"
-						src={IMAGEN_DEL_INFORME[tipo] ?? carReport}
-						alt="Report background mold"
-					/>
+					{/* Fondo: la hoja con los casilleros vacíos, en HTML y con los
+					    textos editables (ver FondoInforme.jsx y textosInforme.js). */}
+					<FondoInforme tipo={tipo} tresEjes={tresEjes} />
 					<img className="car-photo" src={imgUpload} alt="Foto del vehiculo" />
-					{/* Mail de la franja de arriba. En el dibujo decía "info@bubatec.com"
-					    (estaba mal); se borró del dibujo y se escribe acá, con la misma
-					    letra (Roboto) y tamaño. */}
-					<p className="mail-turnos">turnos@bubatec.com</p>
 
 					{/* Mediciones: sin .txt no se muestra nada. Cada casillero tiene
 					    el valor medido (item.ruta) y, al lado, su calificación
@@ -401,6 +386,43 @@ function Report(props) {
 									))}
 								</div>
 							</div>
+							{/* Tercer eje (solo camión y colectivo de 3 ejes). Mismas
+							    calificaciones que el eje trasero; las posiciones están en
+							    informeStyle.scss (.eje3). */}
+							{tresEjes && (
+								<div className="eje3">
+									{(() => {
+										const e3 = txtRender.frenosEje_3;
+										const resistencia = (v) =>
+											evaluarMayorOIgual(v, 'brakeResist', {
+												truckSize: truckSize.value,
+												transmisionType: transmisionType.value,
+											});
+										const filas = [
+											['peso-izq', e3.pesoLadoIzquierdo],
+											['peso-der', e3.pesoLadoDerecho],
+											['rend', e3.rendimientoDelEje, evaluarMenorOIgual(e3.rendimientoDelEje, 'brakePerf')],
+											['dif', e3.diferenciaFzaFrenadoLadoALado, evaluarMayorOIgual(e3.diferenciaFzaFrenadoLadoALado, 'brakeDifTra')],
+											['fuerza-izq', e3.fuerzaDeFrenadoLadoIzquierdo, evaluarMenorOIgual(e3.fuerzaDeFrenadoLadoIzquierdo, 'brakeStrenghtRear')],
+											['fuerza-der', e3.fuerzaDeFrenadoLadoDerecho, evaluarMenorOIgual(e3.fuerzaDeFrenadoLadoDerecho, 'brakeStrenghtRear')],
+											['resist-izq', e3.resistenciaALaRodaduraLadoIzquierdo, resistencia(e3.resistenciaALaRodaduraLadoIzquierdo)],
+											['resist-der', e3.resistenciaALaRodaduraLadoDerecho, resistencia(e3.resistenciaALaRodaduraLadoDerecho)],
+											['oval-izq', e3.ovalidadLadoIzquierdo, evaluarMayorOIgual(e3.ovalidadLadoIzquierdo, 'brakeOval')],
+											['oval-der', e3.ovalidadLadoDerecho, evaluarMayorOIgual(e3.ovalidadLadoDerecho, 'brakeOval')],
+										];
+										return filas.map(([clase, valor, nota]) => (
+											<div key={clase}>
+												<p className={`e3-${clase}`}>{valor}</p>
+												{nota !== undefined && (
+													<p className={`e3-${clase}-eval`}>
+														<Nota resultado={nota} />
+													</p>
+												)}
+											</div>
+										));
+									})()}
+								</div>
+							)}
 							<div className="lux-meter">
 								<div className="intensity">
 									{reportArray.luxLow.map((item, i) => (
@@ -647,9 +669,10 @@ function Report(props) {
 					patente={txtRender ? txtRender.header.patente : ''}
 					fecha={formatearFecha(startDate)}
 					transportePasajeros={rtoType.value === 'traPas'}
+					tresEjes={tresEjes}
 				/>
 				{/* Referencias: qué significa cada severidad (ver Referencias.jsx) */}
-				<Referencias />
+				<Referencias transportePasajeros={rtoType.value === 'traPas'} />
 				{/* Botón y hoja emergente con las condiciones de aprobación (no se imprimen) */}
 				<CondicionesAprobacion />
 			</section>

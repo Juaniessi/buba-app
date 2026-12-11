@@ -31,13 +31,8 @@
 // --- El informe ---------------------------------------------------------------
 .finalReport {
 	position: relative;
-	// Dibujo de fondo (detrás de todo).
-	.report-img {
-		margin: 10px 0;
-		border: solid black 1px;
-		width: 700px;
-		z-index: -1;
-	}
+	// La hoja de fondo (con recuadros, títulos y nombres de los casilleros) es
+	// HTML: ver FondoInforme.jsx y fondoInforme.scss.
 	// Foto del vehículo, en el recuadro de arriba a la derecha.
 	.car-photo {
 		position: absolute;
@@ -94,18 +89,6 @@
 			font-family: 'RobotoBlack';
 			font-size: 0.75rem;
 		}
-	}
-	// Mail de la franja azul ("Tel: ... - Mail: turnos@bubatec.com"). El
-	// dibujo tenía "info@bubatec.com" en curvas; se borró y va como texto,
-	// en Roboto de 10,4 px como el resto de esa línea. En los SVG, "Tel: ...
-	// Mail:" se corrió 5,9 px a la izquierda para que la línea siga centrada.
-	.mail-turnos {
-		top: 95.6px;
-		left: 325.1px;
-		font-family: 'Roboto';
-		font-size: 10.4px;
-		color: white;
-		white-space: nowrap;
 	}
 	// Patente, marca, modelo y kilómetros.
 	.header-info {
@@ -949,4 +932,99 @@
 	rotate: 45deg;
 	color: rgba(0, 0, 0, 0.15); /* Cambia el color y el nivel de transparencia aquí */
 	font-weight: bold;
+}
+
+// --- Tercer eje (camión y colectivo de 3 ejes; ver tresEjes.js) ---------------
+// Los valores van en el bloque "TERCER EJE" que FondoInforme.jsx dibuja debajo
+// del eje trasero, con las mismas columnas que el eje trasero: valor izquierdo
+// en 185 (calificación en 168) y derecho en 379 (calificación en 410).
+.finalReport .eje3 {
+	.e3-peso-izq {
+		top: 659.74px;
+		left: 185px;
+	}
+	.e3-peso-der {
+		top: 659.74px;
+		left: 379px;
+	}
+	.e3-rend {
+		top: 693.4px;
+		left: 185px;
+	}
+	.e3-rend-eval {
+		top: 693.4px;
+		left: 168px;
+	}
+	.e3-dif {
+		top: 709.44px;
+		left: 185px;
+	}
+	.e3-dif-eval {
+		top: 709.44px;
+		left: 168px;
+	}
+	.e3-fuerza-izq {
+		top: 726.42px;
+		left: 185px;
+	}
+	.e3-fuerza-izq-eval {
+		top: 726.42px;
+		left: 168px;
+	}
+	.e3-fuerza-der {
+		top: 726.42px;
+		left: 379px;
+	}
+	.e3-fuerza-der-eval {
+		top: 726.42px;
+		left: 410px;
+	}
+	.e3-resist-izq {
+		top: 742.09px;
+		left: 185px;
+	}
+	.e3-resist-izq-eval {
+		top: 742.09px;
+		left: 168px;
+	}
+	.e3-resist-der {
+		top: 742.68px;
+		left: 379px;
+	}
+	.e3-resist-der-eval {
+		top: 742.68px;
+		left: 410px;
+	}
+	.e3-oval-izq {
+		top: 758.41px;
+		left: 185px;
+	}
+	.e3-oval-izq-eval {
+		top: 758.41px;
+		left: 168px;
+	}
+	.e3-oval-der {
+		top: 758.99px;
+		left: 379px;
+	}
+	.e3-oval-der-eval {
+		top: 758.99px;
+		left: 410px;
+	}
+}
+
+// Con 3 ejes, lo que está debajo del tercer eje baja lo que ocupa su bloque
+// (ALTO_TERCER_EJE_PX = 140,71 px): la alineación trasera y la tabla de
+// observaciones de la hoja 1 (las de las hojas extra quedan donde estaban).
+.finalReport.tres-ejes {
+	.alineation .rear-al,
+	.alineation .rear-al-eval {
+		top: 649px + 140.71px;
+	}
+	.lista-final {
+		top: 670px + 140.71px;
+	}
+	.hoja-extra .lista-final {
+		top: 70px;
+	}
 }

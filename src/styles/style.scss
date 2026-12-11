@@ -377,3 +377,34 @@ td {
 .subgroup {
 	width: 100%;
 }
+
+// --- Paso por la línea (WeigthSum.jsx y pasoPorLaLinea.js) -------------------
+// Va en su propia caja, en fila con la del resumen: las dos dentro de
+// .resumen-txt, que es la que se ubica arriba a la derecha (main ya tiene
+// 10 px de margen, por eso 470 y 5 dejan el resumen donde estaba).
+// Un puesto de otro día que el último: naranja. Un puesto sin pasar: gris.
+.resumen-txt {
+	position: absolute;
+	left: 470px;
+	top: 5px;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+
+	.weightsTable {
+		position: static;
+	}
+}
+.paso-linea {
+	.otro-dia .table-info {
+		background-color: orange;
+	}
+	.no-paso .table-info {
+		color: gray;
+		font-style: italic;
+	}
+	.report-table {
+		padding: 0 4px;
+		white-space: nowrap;
+	}
+}

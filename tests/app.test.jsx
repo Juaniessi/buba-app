@@ -90,6 +90,136 @@ function agregarDefecto(contenedor, { severidad, grupo, seccion, descripcion }) 
 //  Tests
 // ---------------------------------------------------------------------------
 
+describe('hoja del informe en HTML (FondoInforme.jsx)', () => {
+	const fondo = (app) => app.querySelector('.fondo-informe');
+
+	test('auto, camioneta, camión y colectivo: textos de verdad, no una imagen', () => {
+		const app = abrirApp();
+		for (const tipo of ['Auto', 'Camioneta', 'Camion', 'Minibus']) {
+			elegir(app, tipo);
+			expect(fondo(app)).not.toBeNull();
+			expect(app.querySelector('.report-img')).toBeNull();
+			const texto = fondo(app).textContent;
+			// Los textos salen de textosInforme.js.
+			expect(texto).toContain('- VIGENCIA DE LA RTO -');
+			expect(texto).toContain('Mitre 1184 - Guaymallén, Mendoza');
+			expect(texto).toContain('turnos@bubatec.com');
+			expect(texto).toContain('RESULTADOS');
+			expect(texto).toContain('EJE DELANTERO');
+			expect(texto).toContain('Freno de mano:');
+			expect(texto).toContain('OPACIDAD');
+			// El mail ya está en la hoja: no hace falta el que se ponía encima.
+			expect(app.querySelector('.mail-turnos')).toBeNull();
+		}
+	});
+
+	test('cada tipo muestra su vehículo y el logo', () => {
+		const app = abrirApp();
+		const dibujos = new Set();
+		for (const tipo of ['Auto', 'Camioneta', 'Camion', 'Minibus']) {
+			elegir(app, tipo);
+			const imagenes = [...fondo(app).querySelectorAll('img')].map((i) => i.getAttribute('src'));
+			expect(imagenes).toHaveLength(2); // logo y vehículo
+			dibujos.add(imagenes[1]);
+		}
+		expect(dibujos.size).toBe(4);
+	});
+
+	test('la moto tiene su propia hoja: una rueda por eje, sin diésel ni alineación', () => {
+		const app = abrirApp();
+		elegir(app, 'Moto');
+		expect(fondo(app)).not.toBeNull();
+		expect(app.querySelector('.report-img')).toBeNull();
+		const texto = fondo(app).textContent;
+		expect(texto).toContain('turnos@bubatec.com');
+		expect(texto).toContain('Luxometro (Kcd)');
+		expect(texto).toContain('EJE TRASERO');
+		expect(texto).not.toContain('Freno de mano:');
+		expect(texto).not.toContain('OPACIDAD');
+		expect(texto).not.toContain('ALINEACIÓN');
+		expect(texto).not.toContain('Diferencia');
+	});
+});
+
+describe('vehículos de 3 ejes (SFF-7733)', () => {
+	const textoHoja = (app) => app.querySelector('.fondo-informe').textContent;
+	const dibujo = (app) => [...app.querySelectorAll('.fondo-informe img')].pop().getAttribute('src');
+
+	test('camión de 3 ejes: bloque del tercer eje, valores, dibujo largo y lo de abajo corrido', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		const dibujo2Ejes = dibujo(app);
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).toContain('TERCER EJE');
+		// Con 3 ejes, el eje trasero pasa a llamarse segundo eje.
+		expect(textoHoja(app)).toContain('SEGUNDO EJE');
+		expect(textoHoja(app)).not.toContain('EJE TRASERO');
+		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(true);
+		expect(dibujo(app)).not.toBe(dibujo2Ejes);
+		// Valores del tercer eje, con sus calificaciones.
+		const valor = (clase) => app.querySelector(`.eje3 .${clase}`).textContent;
+		expect(valor('e3-peso-izq')).toBe('693.21');
+		expect(valor('e3-rend')).toBe('44.41');
+		expect(valor('e3-dif')).toBe('13');
+		expect(valor('e3-oval-der')).toBe('79.25');
+		expect(app.querySelector('.eje3 .e3-dif-eval').textContent).toBe('L');
+		expect(app.querySelector('.eje3 .e3-oval-izq-eval').textContent).toBe('M');
+		// El peso total suma el tercer eje.
+		const resumen = app.querySelector('.weightsTable').textContent;
+		expect(resumen).toContain('Eje 3');
+		expect(resumen).toContain(String(2349 + 2359 + 709 + 941 + 693 + 717));
+	});
+
+	test('colectivo de 3 ejes: también', async () => {
+		const app = abrirApp();
+		elegir(app, 'Minibus');
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).toContain('TERCER EJE');
+		expect(app.querySelector('.eje3')).not.toBeNull();
+	});
+
+	test('el mismo .txt como auto no muestra el tercer eje', async () => {
+		const app = abrirApp();
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).not.toContain('TERCER EJE');
+		expect(app.querySelector('.eje3')).toBeNull();
+		expect(textoHoja(app)).toContain('EJE TRASERO');
+		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(false);
+	});
+
+	test('camión de 2 ejes: sin tercer eje', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		await cargarTxt(app, 'VCW-112.txt', 'VCW-112');
+		expect(textoHoja(app)).not.toContain('TERCER EJE');
+		expect(app.querySelector('.weightsTable').textContent).not.toContain('Eje 3');
+	});
+});
+
+describe('referencias del pie: leyenda del Moderado según el tipo de RTO', () => {
+	const moderado = (app) => app.querySelector('.references tbody tr:nth-child(2) .def-col').textContent;
+
+	test('particular: 60 días sin cargo (como siempre)', () => {
+		const app = abrirApp();
+		expect(moderado(app)).toContain('sin cargo dentro de los sesenta (60) días corridos');
+		expect(moderado(app)).toContain('Si el vencimiento coincide con domingo o feriado');
+	});
+
+	test('transporte de pasajeros: 15 días corridos y el 50 % del valor de la revisión', () => {
+		const app = abrirApp();
+		elegir(app, 'traPas');
+		expect(moderado(app)).toContain('dentro de los quince (15) días corridos');
+		expect(moderado(app)).toContain('abonando el 50 % del valor de la revisión');
+		expect(moderado(app)).not.toContain('sesenta (60)');
+		// La nota del domingo o feriado sigue igual.
+		expect(moderado(app)).toContain('Si el vencimiento coincide con domingo o feriado');
+		// Leve y Grave no cambian.
+		const filas = [...app.querySelectorAll('.references tbody tr .def-col')].map((td) => td.textContent);
+		expect(filas[0]).toContain('no exigen una nueva inspección');
+		expect(filas[2]).toContain('Repetirá el pago original');
+	});
+});
+
 describe('pantalla inicial', () => {
 	test('sin archivo cargado (snapshot)', () => {
 		expect(abrirApp().innerHTML).toMatchSnapshot();

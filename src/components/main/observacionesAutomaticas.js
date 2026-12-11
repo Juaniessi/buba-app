@@ -48,6 +48,7 @@ import {
 	luzQuemada,
 } from './evaluaciones';
 import { nuevaObservacion } from './observaciones';
+import { mostrarTercerEje } from './tresEjes';
 
 /** Fuerza mínima por eje (suma de las dos ruedas), en kN. */
 export const FUERZA_MINIMA_KN = 1;
@@ -191,7 +192,25 @@ function crearReglas(base) {
 export function generarObservacionesAutomaticas(datos, opciones) {
 	if (!datos) return [];
 	const lista = opciones.tipo === 'Moto' ? reglasMoto(datos, opciones) : reglasAuto(datos, opciones);
-	return lista.filter(Boolean);
+	return sinRepetidas(lista.filter(Boolean));
+}
+
+/**
+ * Deja una sola observación por frase: la más grave. Pasa en los vehículos
+ * de 3 ejes, donde el segundo y el tercer eje usan las mismas frases del eje
+ * trasero (por ejemplo, "Ovalidad o alabeo en freno trasero izquierdo").
+ *
+ * @param {object[]} lista
+ * @returns {object[]} En el mismo orden, sin frases repetidas.
+ */
+function sinRepetidas(lista) {
+	const porFrase = new Map();
+	for (const obs of lista) {
+		const clave = `${obs.grupo}|${obs.seccion}|${obs.desc}`;
+		const anterior = porFrase.get(clave);
+		if (!anterior || obs.Ord > anterior.Ord) porFrase.set(clave, obs);
+	}
+	return lista.filter((obs) => porFrase.get(`${obs.grupo}|${obs.seccion}|${obs.desc}`) === obs);
 }
 
 // =============================================================================
@@ -280,6 +299,28 @@ function reglasAuto(datos, { tipo, truckSize, transmisionType }) {
 		);
 	obs.push(...porRueda('brakeOval', 'ovalAlab', ['ovalAlabDelIzq', 'ovalAlabDelDer', 'ovalAlabTraIzq', 'ovalAlabTraDer']));
 	obs.push(...porRueda('brakeResist', 'resistRod', ['resistRodDelIzq', 'resistRodDelDer', 'resistRodTraIzq', 'resistRodTraDer'], { truckSize, transmisionType }));
+
+	// --- Tercer eje (camión y colectivo de 3 ejes; ver tresEjes.js) ----------
+	//  Mismas reglas y mismas frases que el eje trasero. Si el segundo y el
+	//  tercer eje dan la misma frase, queda una sola, la más grave
+	//  (ver sinRepetidas).
+	if (mostrarTercerEje(tipo, datos)) {
+		const tercero = datos.frenosEje_3;
+		obs.push(siFalla(si(tercero.rendimientoDelEje, (v) => evaluarMenorOIgual(v, 'brakePerf')), 'freno', 'rendDeFrenado', 'bajRendTra'));
+		obs.push(diferencia(tercero, 'brakeDifTra', 'difFreTraRi', 'difFreTraRd'));
+		obs.push(fuerzaMinima(tercero, 'freTraFueMin'));
+		for (const [lado, sufijo] of [['Izquierdo', 'Izq'], ['Derecho', 'Der']]) {
+			obs.push(siFalla(si(valorDe(tercero, 'brakeOval', lado), (v) => evaluarMayorOIgual(v, 'brakeOval')), 'freno', 'ovalAlab', `ovalAlabTra${sufijo}`));
+			obs.push(
+				siFalla(
+					si(valorDe(tercero, 'brakeResist', lado), (v) => evaluarMayorOIgual(v, 'brakeResist', { truckSize, transmisionType })),
+					'freno',
+					'resistRod',
+					`resistRodTra${sufijo}`
+				)
+			);
+		}
+	}
 
 	// --- Luces baja y alta quemadas (vacío o 0), de a pares ------------------
 	//  Una sola quemada: Leve. Las dos: Moderado, con la frase "Ninguna…".

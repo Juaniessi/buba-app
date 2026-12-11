@@ -7,11 +7,20 @@
  *  la hoja 1 (Report.jsx) y se repite al pie de cada hoja extra de
  *  observaciones (DefectList.jsx). La posición la da la clase "references"
  *  en styles/informeStyle.scss.
+ *
+ *  Los textos están en textosInforme.js (REFERENCIAS). En la RTO de
+ *  transporte de pasajeros cambia la del Moderado: 15 días corridos y el 50 %
+ *  del valor de la revisión.
  * =============================================================================
  */
 import React from 'react';
+import { REFERENCIAS } from './textosInforme';
 
-function Referencias() {
+/**
+ * @param {{transportePasajeros?: boolean}} props Si es la RTO de transporte
+ *   de pasajeros (cambia la leyenda del Moderado).
+ */
+function Referencias({ transportePasajeros = false }) {
 	return (
 		<table className="references print">
 			<thead>
@@ -20,35 +29,21 @@ function Referencias() {
 			<tbody>
 				<tr>
 					<td className="def-name minor">Leve</td>
-					<td className="def-col">
-						Son defectos que no exigen una nueva inspección, pero que
-						deberán subsanarse antes de la siguiente revisión.
-					</td>
+					<td className="def-col">{REFERENCIAS.leve}</td>
 				</tr>
 				<tr>
 					<td className="def-name orange">Moderado</td>
 					<td className="def-col">
-						Exigen una nueva inspección sin cargo dentro de los sesenta (60)
-						días corridos a partir de la verificación. Pasando el tiempo
-						estipulado de “circulación originaria”, repetirá el pago
-						original.
+						{transportePasajeros ? REFERENCIAS.moderadoTransporte : REFERENCIAS.moderado}
 						<br />
-						<b>
-							(*) Si el vencimiento coincide con domingo o feriado, el mismo
-							se traslada al día habil inmediato anterior.
-						</b>
+						<b>{REFERENCIAS.notaVencimiento}</b>
 					</td>
 				</tr>
 				<tr>
 					<td className="def-name black">
 						<b>Grave</b>
 					</td>
-					<td className="def-col">
-						Exigen una nueva inspección atento a la gravedad que registra la
-						unidad. Repetirá el pago original. Esta calificación no permite
-						la circulación del vehículo. Una vez reparada la unidad se
-						someterá a la segunda inspección.
-					</td>
+					<td className="def-col">{REFERENCIAS.grave}</td>
 				</tr>
 			</tbody>
 			<tfoot>
