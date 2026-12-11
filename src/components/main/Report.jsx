@@ -19,6 +19,7 @@
  */
 import React from 'react';
 import FondoInforme from './FondoInforme';
+import { mostrarTercerEje } from './tresEjes';
 import '../../styles/fondoInforme.scss';
 import DefectList from './DefectList';
 import Referencias from './Referencias';
@@ -120,6 +121,9 @@ function Report(props) {
 
 	/** Fecha de la revisión (inicio de la vigencia), o '' si no hay .txt. */
 	const startDate = fechaDeInicio(txtRender);
+
+	/** Camión o colectivo de 3 ejes: suma el bloque del tercer eje (ver tresEjes.js). */
+	const tresEjes = mostrarTercerEje(tipo, txtRender);
 
 	/**
 	 * Las fechas de la franja de arriba: INICIO y FIN.
@@ -252,11 +256,11 @@ function Report(props) {
 				</label>
 			</div>
 			{/* --- El informe (lo que se imprime) ------------------------------ */}
-			<section className="finalReport print">
+			<section className={tresEjes ? 'finalReport print tres-ejes' : 'finalReport print'}>
 				<>
 					{/* Fondo: la hoja con los casilleros vacíos, en HTML y con los
 					    textos editables (ver FondoInforme.jsx y textosInforme.js). */}
-					<FondoInforme tipo={tipo} />
+					<FondoInforme tipo={tipo} tresEjes={tresEjes} />
 					<img className="car-photo" src={imgUpload} alt="Foto del vehiculo" />
 
 					{/* Mediciones: sin .txt no se muestra nada. Cada casillero tiene
@@ -382,6 +386,43 @@ function Report(props) {
 									))}
 								</div>
 							</div>
+							{/* Tercer eje (solo camión y colectivo de 3 ejes). Mismas
+							    calificaciones que el eje trasero; las posiciones están en
+							    informeStyle.scss (.eje3). */}
+							{tresEjes && (
+								<div className="eje3">
+									{(() => {
+										const e3 = txtRender.frenosEje_3;
+										const resistencia = (v) =>
+											evaluarMayorOIgual(v, 'brakeResist', {
+												truckSize: truckSize.value,
+												transmisionType: transmisionType.value,
+											});
+										const filas = [
+											['peso-izq', e3.pesoLadoIzquierdo],
+											['peso-der', e3.pesoLadoDerecho],
+											['rend', e3.rendimientoDelEje, evaluarMenorOIgual(e3.rendimientoDelEje, 'brakePerf')],
+											['dif', e3.diferenciaFzaFrenadoLadoALado, evaluarMayorOIgual(e3.diferenciaFzaFrenadoLadoALado, 'brakeDifTra')],
+											['fuerza-izq', e3.fuerzaDeFrenadoLadoIzquierdo, evaluarMenorOIgual(e3.fuerzaDeFrenadoLadoIzquierdo, 'brakeStrenghtRear')],
+											['fuerza-der', e3.fuerzaDeFrenadoLadoDerecho, evaluarMenorOIgual(e3.fuerzaDeFrenadoLadoDerecho, 'brakeStrenghtRear')],
+											['resist-izq', e3.resistenciaALaRodaduraLadoIzquierdo, resistencia(e3.resistenciaALaRodaduraLadoIzquierdo)],
+											['resist-der', e3.resistenciaALaRodaduraLadoDerecho, resistencia(e3.resistenciaALaRodaduraLadoDerecho)],
+											['oval-izq', e3.ovalidadLadoIzquierdo, evaluarMayorOIgual(e3.ovalidadLadoIzquierdo, 'brakeOval')],
+											['oval-der', e3.ovalidadLadoDerecho, evaluarMayorOIgual(e3.ovalidadLadoDerecho, 'brakeOval')],
+										];
+										return filas.map(([clase, valor, nota]) => (
+											<div key={clase}>
+												<p className={`e3-${clase}`}>{valor}</p>
+												{nota !== undefined && (
+													<p className={`e3-${clase}-eval`}>
+														<Nota resultado={nota} />
+													</p>
+												)}
+											</div>
+										));
+									})()}
+								</div>
+							)}
 							<div className="lux-meter">
 								<div className="intensity">
 									{reportArray.luxLow.map((item, i) => (
@@ -628,6 +669,7 @@ function Report(props) {
 					patente={txtRender ? txtRender.header.patente : ''}
 					fecha={formatearFecha(startDate)}
 					transportePasajeros={rtoType.value === 'traPas'}
+					tresEjes={tresEjes}
 				/>
 				{/* Referencias: qué significa cada severidad (ver Referencias.jsx) */}
 				<Referencias transportePasajeros={rtoType.value === 'traPas'} />

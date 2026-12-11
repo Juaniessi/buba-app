@@ -141,6 +141,57 @@ describe('hoja del informe en HTML (FondoInforme.jsx)', () => {
 	});
 });
 
+describe('vehículos de 3 ejes (SFF-7733)', () => {
+	const textoHoja = (app) => app.querySelector('.fondo-informe').textContent;
+	const dibujo = (app) => [...app.querySelectorAll('.fondo-informe img')].pop().getAttribute('src');
+
+	test('camión de 3 ejes: bloque del tercer eje, valores, dibujo largo y lo de abajo corrido', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		const dibujo2Ejes = dibujo(app);
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).toContain('TERCER EJE');
+		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(true);
+		expect(dibujo(app)).not.toBe(dibujo2Ejes);
+		// Valores del tercer eje, con sus calificaciones.
+		const valor = (clase) => app.querySelector(`.eje3 .${clase}`).textContent;
+		expect(valor('e3-peso-izq')).toBe('693.21');
+		expect(valor('e3-rend')).toBe('44.41');
+		expect(valor('e3-dif')).toBe('13');
+		expect(valor('e3-oval-der')).toBe('79.25');
+		expect(app.querySelector('.eje3 .e3-dif-eval').textContent).toBe('L');
+		expect(app.querySelector('.eje3 .e3-oval-izq-eval').textContent).toBe('M');
+		// El peso total suma el tercer eje.
+		const resumen = app.querySelector('.weightsTable').textContent;
+		expect(resumen).toContain('Eje 3');
+		expect(resumen).toContain(String(2349 + 2359 + 709 + 941 + 693 + 717));
+	});
+
+	test('colectivo de 3 ejes: también', async () => {
+		const app = abrirApp();
+		elegir(app, 'Minibus');
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).toContain('TERCER EJE');
+		expect(app.querySelector('.eje3')).not.toBeNull();
+	});
+
+	test('el mismo .txt como auto no muestra el tercer eje', async () => {
+		const app = abrirApp();
+		await cargarTxt(app, 'SFF-7733.txt', 'SFF-7733');
+		expect(textoHoja(app)).not.toContain('TERCER EJE');
+		expect(app.querySelector('.eje3')).toBeNull();
+		expect(app.querySelector('.finalReport.print').classList.contains('tres-ejes')).toBe(false);
+	});
+
+	test('camión de 2 ejes: sin tercer eje', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		await cargarTxt(app, 'VCW-112.txt', 'VCW-112');
+		expect(textoHoja(app)).not.toContain('TERCER EJE');
+		expect(app.querySelector('.weightsTable').textContent).not.toContain('Eje 3');
+	});
+});
+
 describe('referencias del pie: leyenda del Moderado según el tipo de RTO', () => {
 	const moderado = (app) => app.querySelector('.references tbody tr:nth-child(2) .def-col').textContent;
 

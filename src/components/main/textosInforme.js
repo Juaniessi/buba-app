@@ -71,6 +71,8 @@ export const ALINEACION = {
 export const EJES = {
 	delantero: 'EJE DELANTERO',
 	trasero: 'EJE TRASERO',
+	/** Solo en camión y colectivo de 3 ejes. */
+	tercero: 'TERCER EJE',
 	izquierdo: 'IZQUIERDO',
 	derecho: 'DERECHO',
 	peso: 'Peso [kg]',
