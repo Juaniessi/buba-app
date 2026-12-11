@@ -568,6 +568,13 @@
 	transform: translateY(4px);
 }
 
+// Mientras se arrastra un archivo sobre la página (ver Main.jsx).
+.soltar-aca {
+	background-color: rgb(204, 240, 245);
+	outline: 2px dashed rgb(31, 78, 121);
+	outline-offset: 3px;
+}
+
 // Los <input type="file"> reales se ocultan: se usa el botón de arriba.
 .btn-input {
 	display: none;

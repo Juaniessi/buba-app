@@ -73,6 +73,7 @@ Comandos: `npm start` (servidor en `http://localhost:3000/buba-app/`),
 | `src/components/txt-navegator/fileAnalizer.js` | Lee el .txt y lo pasa a un objeto. |
 | `src/components/txt-navegator/constantCollections.js` | Código del .txt → nombre del dato. **Manda sobre la planilla de CVA.** |
 | `src/components/main/Main.jsx` | El formulario: tipo, resultado, vigencia, observaciones. |
+| `src/components/main/arrastrarArchivos.js` | Arrastrar y soltar: el .txt y la foto (juntos o por separado) se sueltan en cualquier lugar de la página; Main.jsx escucha y carga cada uno. |
 | `src/components/main/Report.jsx` | El informe: pone cada valor en su lugar sobre la hoja. |
 | `src/components/main/FondoInforme.jsx` + `textosInforme.js` + `src/styles/fondoInforme.scss` | La **hoja del informe en HTML** (ver punto 5). Todo texto fijo está en `textosInforme.js`. |
 | `src/components/main/evaluaciones.js` | Límites y calificación (A/L/M/G) de cada medición. |
