@@ -12,6 +12,7 @@
  * =============================================================================
  */
 import React from 'react';
+import { mostrarTercerEje } from './tresEjes';
 
 /** A partir de cuántos años de antigüedad el año de fabricación se pinta en rojo. */
 const AÑOS_HASTA_ANTIGUO = 10;
@@ -30,7 +31,7 @@ function kilos(peso) {
  * @param {{tipo: string, txtRender: object|null}} props
  *   txtRender son los datos del .txt (ver fileAnalizer.js), o null.
  */
-function WeightSum({ txtRender }) {
+function WeightSum({ tipo, txtRender }) {
 	if (txtRender === null) return <main>{''}</main>;
 
 	const delantero = txtRender.suspensionEjeDelantero;
@@ -39,7 +40,13 @@ function WeightSum({ txtRender }) {
 	// Peso por eje y total, sumando lo que pesó cada rueda en la balanza.
 	const pesoDelantero = kilos(delantero.pesoLadoIzquierdo) + kilos(delantero.pesoLadoDerecho);
 	const pesoTrasero = kilos(trasero.pesoLadoIzquierdo) + kilos(trasero.pesoLadoDerecho);
-	const pesoTotal = pesoDelantero + pesoTrasero;
+	// Camión o colectivo de 3 ejes: el tercer eje se pesa en el frenómetro
+	// (frenosEje_3) y también va al total.
+	const tresEjes = mostrarTercerEje(tipo, txtRender);
+	const pesoTercero = tresEjes
+		? kilos(txtRender.frenosEje_3.pesoLadoIzquierdo) + kilos(txtRender.frenosEje_3.pesoLadoDerecho)
+		: 0;
+	const pesoTotal = pesoDelantero + pesoTrasero + pesoTercero;
 
 	const antiguedad = new Date().getFullYear() - txtRender.header.añoDeFabricacion;
 
@@ -141,11 +148,13 @@ function WeightSum({ txtRender }) {
 							<td className="report-table table-name">Total</td>
 							<td className="report-table table-name">Eje del</td>
 							<td className="report-table table-name">Eje tra</td>
+							{tresEjes && <td className="report-table table-name">Eje 3</td>}
 						</tr>
 						<tr>
 							<td className="report-table table-info">{pesoTotal}</td>
 							<td className="report-table table-info">{pesoDelantero}</td>
 							<td className="report-table table-info">{pesoTrasero}</td>
+							{tresEjes && <td className="report-table table-info">{pesoTercero}</td>}
 						</tr>
 					</tbody>
 				</table>

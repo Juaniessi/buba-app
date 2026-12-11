@@ -29,3 +29,12 @@ líneas del fondo que los cruzaban. Se comparó cada uno contra el original.
 Se generan con `node scripts/recortar-dibujos.mjs` (desde la carpeta del
 proyecto). Si algún día cambia un dibujo original, hay que volver a medir los
 grupos y los recuadros que figuran en ese script.
+
+## Camión y colectivo de 3 ejes
+
+`vehiculo-camion-3ejes.svg` y `vehiculo-colectivo-3ejes.svg` son los de 2 ejes
+alargados lo que ocupa el bloque del tercer eje en la hoja (`ALTO_TERCER_EJE`,
+en `src/components/main/tresEjes.js`): se repite una franja pareja del dibujo
+(la caja del camión, una ventanilla del colectivo). Se generan con
+`node scripts/vehiculos-3-ejes.mjs`; si cambia ese alto, hay que volver a
+correrlo.

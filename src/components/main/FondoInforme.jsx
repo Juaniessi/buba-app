@@ -22,6 +22,10 @@
  *  medidas se tomaron del dibujo original con el navegador (posición de cada
  *  letra, línea y recuadro).
  *
+ *  Camión y colectivo de 3 ejes: se suma el bloque del tercer eje debajo del
+ *  eje trasero, el vehículo se dibuja más largo y lo de abajo (la alineación
+ *  trasera) baja ALTO_TERCER_EJE (ver tresEjes.js).
+ *
  *  La moto tiene otra hoja (HojaMoto, más abajo): sin alineación al paso,
  *  con un solo casillero por renglón (una sola rueda) y sin diésel.
  * =============================================================================
@@ -33,6 +37,9 @@ import vehiculoCamioneta from '../../assets/informe-img/vehiculo-camioneta.svg';
 import vehiculoCamion from '../../assets/informe-img/vehiculo-camion.svg';
 import vehiculoColectivo from '../../assets/informe-img/vehiculo-colectivo.svg';
 import vehiculoMoto from '../../assets/informe-img/vehiculo-moto.svg';
+import vehiculoCamion3Ejes from '../../assets/informe-img/vehiculo-camion-3ejes.svg';
+import vehiculoColectivo3Ejes from '../../assets/informe-img/vehiculo-colectivo-3ejes.svg';
+import { ALTO_TERCER_EJE } from './tresEjes';
 import {
 	ENCABEZADO,
 	SIN_FOTO,
@@ -54,6 +61,15 @@ const VEHICULOS = {
 	Camion: { src: vehiculoCamion, caja: [186.24, 215.36, 130.16, 314.78] },
 	Minibus: { src: vehiculoColectivo, caja: [173.71, 220.59, 155.18, 307.6] },
 	Moto: { src: vehiculoMoto, caja: [186.3, 209.49, 129.12, 318.57] },
+};
+
+/**
+ * Dibujos de 3 ejes (ver scripts/vehiculos-3-ejes.mjs): el mismo lugar, con
+ * ALTO_TERCER_EJE más de alto.
+ */
+const VEHICULOS_3_EJES = {
+	Camion: { src: vehiculoCamion3Ejes, caja: [186.24, 215.36, 130.16, 314.78 + ALTO_TERCER_EJE] },
+	Minibus: { src: vehiculoColectivo3Ejes, caja: [173.71, 220.59, 155.18, 307.6 + ALTO_TERCER_EJE] },
 };
 
 // --- Colores ------------------------------------------------------------------
@@ -247,16 +263,21 @@ function Resultados({ dx = 0, dy = 0 }) {
 	);
 }
 
-/** Corchetes arriba y abajo del vehículo, con la alineación al paso. */
-function Alineacion() {
+/**
+ * Corchetes arriba y abajo del vehículo, con la alineación al paso. Con 3
+ * ejes, el de abajo (y la alineación trasera) baja `bajar`.
+ */
+function Alineacion({ bajar = 0 }) {
 	return (
 		<>
 			<Recuadro x={187.95} y={199.38} w={126.46} h={18.91} grosor={0.75} lados="tlr" degradadoBorde={degradado(AZUL)} />
 			<Texto x={155.82} b={193.26}>{ALINEACION.delantera}</Texto>
 			<Linea x={274.31} y={193.27} w={30.32} />
-			<Recuadro x={187.95} y={518.25} w={126.46} h={18.91} grosor={0.75} lados="lbr" degradadoBorde={degradado(AZUL, 'left')} />
-			<Texto x={160.37} b={554.15}>{ALINEACION.trasera}</Texto>
-			<Linea x={268.1} y={554.15} w={30.31} />
+			<div className="fi-grupo" style={{ transform: `translate(0px, ${bajar}px)` }}>
+				<Recuadro x={187.95} y={518.25} w={126.46} h={18.91} grosor={0.75} lados="lbr" degradadoBorde={degradado(AZUL, 'left')} />
+				<Texto x={160.37} b={554.15}>{ALINEACION.trasera}</Texto>
+				<Linea x={268.1} y={554.15} w={30.31} />
+			</div>
 		</>
 	);
 }
@@ -306,11 +327,18 @@ function EjeDelantero() {
 	);
 }
 
-/** Bloque del eje trasero (con el freno de mano). */
-function EjeTrasero() {
+/**
+ * Bloque del eje trasero (con el freno de mano). En un vehículo de 3 ejes ya
+ * no es el último: se llama "SEGUNDO EJE".
+ */
+function EjeTrasero({ segundo = false }) {
 	return (
 		<>
-			<FranjaEje y={350.18} titulo={EJES.trasero} xTitulo={130.2} anchoTitulo={45.65} />
+			{segundo ? (
+				<FranjaEje y={350.18} titulo={EJES.segundo} xTitulo={123} anchoTitulo={60} />
+			) : (
+				<FranjaEje y={350.18} titulo={EJES.trasero} xTitulo={130.2} anchoTitulo={45.65} />
+			)}
 			<Texto x={25.32} b={462.14} girado="arriba" espaciado={0.97}>{EJES.izquierdo}</Texto>
 			<Texto x={389.65} b={417.58} girado="abajo" espaciado={0.97}>{EJES.derecho}</Texto>
 			<Renglon x={36.58} b={373.92} texto={EJES.peso} izq={[155.77, 373.82]} der={[323.04, 373.82]} />
@@ -327,6 +355,33 @@ function EjeTrasero() {
 			<Renglon x={40.05} b={496.5} texto={EJES.rendimiento} izq={[156.36, 499.42]} />
 			<Renglon x={40.05} b={511.43} texto={EJES.diferencia} izq={[156.36, 514.35]} />
 			<Renglon x={40.05} b={526.81} texto={EJES.fuerza} izq={[156.36, 529.73]} der={[323.05, 530.28]} />
+		</>
+	);
+}
+
+/**
+ * Inicio del bloque del tercer eje (arriba de su franja). Los renglones van
+ * a la misma distancia que en el eje trasero, sin el de suspensión (el .txt
+ * no la trae para el tercer eje) y sin freno de mano.
+ */
+const Y_TERCER_EJE = 541;
+
+/** Bloque del tercer eje (solo camión y colectivo de 3 ejes). */
+function TercerEje() {
+	const y = Y_TERCER_EJE;
+	return (
+		<>
+			<FranjaEje y={y} titulo={EJES.tercero} xTitulo={123} anchoTitulo={60} />
+			<Texto x={25.32} b={y + 84.1} girado="arriba" espaciado={0.97}>{EJES.izquierdo}</Texto>
+			<Texto x={389.65} b={y + 42.9} girado="abajo" espaciado={0.97}>{EJES.derecho}</Texto>
+			<Renglon x={36.58} b={y + 23.74} texto={EJES.peso} izq={[155.77, y + 23.64]} der={[323.04, y + 23.64]} />
+			<Texto x={37.17} b={y + 35.32}>{EJES.frenos}</Texto>
+			<Trazo x={36.55} y={y + 36.98} w={31.33} grosor={0.5} fondo={NEGRO} />
+			<Renglon b={y + 49.11} texto={EJES.rendimiento} izq={[156.42, y + 52.35]} />
+			<Renglon b={y + 62.79} texto={EJES.diferencia} izq={[156.4, y + 66.03]} />
+			<Renglon b={y + 77.03} texto={EJES.fuerza} izq={[156.39, y + 80.5]} der={[322.64, y + 80.5]} />
+			<Renglon b={y + 90.96} texto={EJES.resistencia} izq={[156.36, y + 93.87]} der={[322.63, y + 94.37]} />
+			<Renglon x={40.87} b={y + 104.87} texto={EJES.ovalidad} izq={[156.37, y + 107.79]} der={[322.63, y + 108.29]} />
 		</>
 	);
 }
@@ -497,11 +552,13 @@ function ColumnaDerechaMoto() {
 /**
  * La hoja de fondo del informe.
  *
- * @param {{tipo: string}} props Tipo de vehículo ('Auto', 'Camioneta',
- *   'Camion', 'Minibus' o 'Moto'): elige la hoja y el dibujo.
+ * @param {{tipo: string, tresEjes?: boolean}} props Tipo de vehículo ('Auto',
+ *   'Camioneta', 'Camion', 'Minibus' o 'Moto'): elige la hoja y el dibujo.
+ *   `tresEjes`: camión o colectivo de 3 ejes (ver tresEjes.js).
  */
-function FondoInforme({ tipo }) {
-	const vehiculo = VEHICULOS[tipo] ?? VEHICULOS.Auto;
+function FondoInforme({ tipo, tresEjes = false }) {
+	const conTercerEje = tresEjes && VEHICULOS_3_EJES[tipo] !== undefined;
+	const vehiculo = (conTercerEje ? VEHICULOS_3_EJES[tipo] : VEHICULOS[tipo]) ?? VEHICULOS.Auto;
 	const [vx, vy, vw, vh] = vehiculo.caja;
 	return (
 		<div className="fondo-informe" data-testid="fondo-informe">
@@ -518,9 +575,10 @@ function FondoInforme({ tipo }) {
 				) : (
 					<>
 						<Resultados />
-						<Alineacion />
+						<Alineacion bajar={conTercerEje ? ALTO_TERCER_EJE : 0} />
 						<EjeDelantero />
-						<EjeTrasero />
+						<EjeTrasero segundo={conTercerEje} />
+						{conTercerEje && <TercerEje />}
 						<ColumnaDerecha />
 					</>
 				)}

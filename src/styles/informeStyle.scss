@@ -933,3 +933,98 @@
 	color: rgba(0, 0, 0, 0.15); /* Cambia el color y el nivel de transparencia aquí */
 	font-weight: bold;
 }
+
+// --- Tercer eje (camión y colectivo de 3 ejes; ver tresEjes.js) ---------------
+// Los valores van en el bloque "TERCER EJE" que FondoInforme.jsx dibuja debajo
+// del eje trasero, con las mismas columnas que el eje trasero: valor izquierdo
+// en 185 (calificación en 168) y derecho en 379 (calificación en 410).
+.finalReport .eje3 {
+	.e3-peso-izq {
+		top: 659.74px;
+		left: 185px;
+	}
+	.e3-peso-der {
+		top: 659.74px;
+		left: 379px;
+	}
+	.e3-rend {
+		top: 693.4px;
+		left: 185px;
+	}
+	.e3-rend-eval {
+		top: 693.4px;
+		left: 168px;
+	}
+	.e3-dif {
+		top: 709.44px;
+		left: 185px;
+	}
+	.e3-dif-eval {
+		top: 709.44px;
+		left: 168px;
+	}
+	.e3-fuerza-izq {
+		top: 726.42px;
+		left: 185px;
+	}
+	.e3-fuerza-izq-eval {
+		top: 726.42px;
+		left: 168px;
+	}
+	.e3-fuerza-der {
+		top: 726.42px;
+		left: 379px;
+	}
+	.e3-fuerza-der-eval {
+		top: 726.42px;
+		left: 410px;
+	}
+	.e3-resist-izq {
+		top: 742.09px;
+		left: 185px;
+	}
+	.e3-resist-izq-eval {
+		top: 742.09px;
+		left: 168px;
+	}
+	.e3-resist-der {
+		top: 742.68px;
+		left: 379px;
+	}
+	.e3-resist-der-eval {
+		top: 742.68px;
+		left: 410px;
+	}
+	.e3-oval-izq {
+		top: 758.41px;
+		left: 185px;
+	}
+	.e3-oval-izq-eval {
+		top: 758.41px;
+		left: 168px;
+	}
+	.e3-oval-der {
+		top: 758.99px;
+		left: 379px;
+	}
+	.e3-oval-der-eval {
+		top: 758.99px;
+		left: 410px;
+	}
+}
+
+// Con 3 ejes, lo que está debajo del tercer eje baja lo que ocupa su bloque
+// (ALTO_TERCER_EJE_PX = 140,71 px): la alineación trasera y la tabla de
+// observaciones de la hoja 1 (las de las hojas extra quedan donde estaban).
+.finalReport.tres-ejes {
+	.alineation .rear-al,
+	.alineation .rear-al-eval {
+		top: 649px + 140.71px;
+	}
+	.lista-final {
+		top: 670px + 140.71px;
+	}
+	.hoja-extra .lista-final {
+		top: 70px;
+	}
+}

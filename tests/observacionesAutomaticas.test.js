@@ -219,3 +219,37 @@ describe('reglas de motos', () => {
 		expect(generar(datos, { tipo: 'Moto', engineType: '2T' })).toEqual([]);
 	});
 });
+
+describe('tercer eje (camión y colectivo de 3 ejes, SFF-7733)', () => {
+	const sff = (cambios = {}) => {
+		const datos = procesarTextoTxt(readFileSync(new URL('./fixtures/SFF-7733.txt', import.meta.url), 'utf8'));
+		for (const [seccion, valores] of Object.entries(cambios)) Object.assign(datos[seccion], valores);
+		return datos;
+	};
+	const comoCamion = (datos) => generar(datos, { tipo: 'Camion', truckSize: 'bigTruck' });
+	const comoAuto = (datos) => generar(datos, { tipo: 'Auto', truckSize: 'bigTruck' });
+
+	test('suma lo que falla en el tercer eje, con las frases del eje trasero', () => {
+		const camion = comoCamion(sff());
+		const auto = comoAuto(sff());
+		const soloCamion = camion.filter((o) => !auto.includes(o));
+		// Diferencia del tercer eje: 13 % (Leve), la rueda derecha frena menos
+		// (7,12 kN izquierda contra 6,2 kN derecha). El eje trasero da 4 %: Apto.
+		expect(soloCamion).toEqual(['Leve: Eje trasero rueda derecha frena menos (pedal).']);
+	});
+
+	test('una frase que dan el segundo y el tercer eje aparece una sola vez', () => {
+		// Ovalidad: el segundo eje da 80,7 / 84,75 y el tercero 81,42 / 79,25,
+		// todas Moderado: una sola observación por rueda.
+		const camion = comoCamion(sff());
+		const ovalidad = camion.filter((o) => o.includes('Ovalidad o alabeo en freno trasero'));
+		expect(ovalidad).toHaveLength(2);
+		expect(new Set(ovalidad).size).toBe(2);
+	});
+
+	test('si el tercer eje está peor, queda la severidad del tercer eje', () => {
+		const camion = comoCamion(sff({ frenosEje_3: { ovalidadLadoIzquierdo: 95 } }));
+		const izquierda = camion.filter((o) => o.endsWith('Ovalidad o alabeo en freno trasero izquierdo.'));
+		expect(izquierda).toEqual(['Grave: Ovalidad o alabeo en freno trasero izquierdo.']);
+	});
+});
