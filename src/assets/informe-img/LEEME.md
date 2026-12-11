@@ -34,7 +34,9 @@ grupos y los recuadros que figuran en ese script.
 
 `vehiculo-camion-3ejes.svg` y `vehiculo-colectivo-3ejes.svg` son los de 2 ejes
 alargados lo que ocupa el bloque del tercer eje en la hoja (`ALTO_TERCER_EJE`,
-en `src/components/main/tresEjes.js`): se repite una franja pareja del dibujo
-(la caja del camión, una ventanilla del colectivo). Se generan con
+en `src/components/main/tresEjes.js`). No se cortan ni se pegan pedazos: todo lo
+que está debajo de un corte baja, así la caja del camión y la carrocería del
+colectivo quedan más largas, enteras y sin uniones. Al colectivo se le agregan
+dos ventanillas de cada lado, del mismo tamaño que las originales. Se generan con
 `node scripts/vehiculos-3-ejes.mjs`; si cambia ese alto, hay que volver a
 correrlo.
