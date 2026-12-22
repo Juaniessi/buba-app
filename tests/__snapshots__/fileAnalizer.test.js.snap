@@ -252,8 +252,8 @@ exports[`procesarTextoTxt > resultado completo de VCW-112 (snapshot) 1`] = `
     "fechaDeSalidaDelPuesto2": 2022-09-13T16:13:21.000Z,
     "nroDeLineaPto1": "4",
     "nroDeLineaPto2": "4",
-    "operadorPuesto1": "tino",
-    "operadorPuesto2": "tino",
+    "operadorPuesto1": "Operador",
+    "operadorPuesto2": "Operador",
   },
   "fotovalidacion": {
     "fotovalidacion_1": "Z:\\PRODUCCION\\2-Terminadas\\VCW-1121392022131323#1.jpg",
