@@ -5,7 +5,7 @@ repo, así que vale igual en cualquier PC. **Es la memoria del proyecto:** si
 algo cambia (una regla, una decisión, un pendiente), se actualiza acá en el
 mismo cambio, no en la memoria local de Claude, que queda en una sola PC.
 
-Última actualización: 11/12/2026.
+Última actualización: 22/12/2026.
 
 ---
 
@@ -27,7 +27,10 @@ Guaymallén, Mendoza). Juan la escribió cuando estaba aprendiendo a programar.
   `gh-pages`).
 - **Vite + React 18** desde el 16/11/2026 (antes era Create React App).
 - Tests con **Vitest**. Usan .txt reales de `tests/fixtures/`, con el nombre
-  de los operadores reemplazado.
+  de los operadores reemplazado por "Operador". **El repo es público**: antes
+  de sumar un .txt (también en `src/assets/examples/`), reemplazar los
+  operadores (códigos 80003, 80006, 80009… hasta 80030) sin cambiar los fines
+  de línea, que son los de Windows (`sed` de Git Bash los rompe).
 
 ## 2. Cómo se trabaja (reglas que no se rompen)
 
