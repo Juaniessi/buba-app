@@ -100,9 +100,10 @@ const ESTADO_INICIAL = {
 	 */
 	plataforma: false,
 	/**
-	 * RTO particular de un vehículo de carga (solo camioneta y camión): la
-	 * vigencia es siempre 1 año. Se tilda a mano, porque el .txt no dice si es
-	 * de carga. No puede estar tildada junto con plataforma.
+	 * RTO particular de un vehículo de carga (auto, camioneta o camión; hay
+	 * autos de carga, sin asientos traseros): la vigencia es siempre 1 año.
+	 * Se tilda a mano, porque el .txt no dice si es de carga. No puede estar
+	 * tildada junto con plataforma.
 	 */
 	carga: false,
 
@@ -231,8 +232,8 @@ function Main() {
 	/** Es una RTO particular de plataforma (la casilla solo vale en particular). */
 	const esPlataforma = rtoType.value === 'particular' && plataforma;
 
-	/** Tiene la casilla "Carga": RTO particular de camioneta o camión. */
-	const puedeSerCarga = rtoType.value === 'particular' && (tipo === 'Camioneta' || tipo === 'Camion');
+	/** Tiene la casilla "Carga": RTO particular de auto, camioneta o camión. */
+	const puedeSerCarga = rtoType.value === 'particular' && ['Auto', 'Camioneta', 'Camion'].includes(tipo);
 	const esCarga = puedeSerCarga && carga;
 
 	/** Las vigencias que se pueden elegir (ver radioBtnDB.js). */
@@ -618,7 +619,7 @@ function Main() {
 					</div>
 					{/* Plataforma y Carga: en su propia fila, debajo de "Particular" y
 					    en verde más claro (solo con RTO particular; cambian las
-					    vigencias). Carga, solo en camioneta y camión. */}
+					    vigencias). Carga, solo en auto, camioneta y camión. */}
 					{rtoType.value === 'particular' && (
 						<div className="engine-and-size-ctn">
 							<div className="engine-and-size plataforma-fila">

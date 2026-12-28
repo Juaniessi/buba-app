@@ -650,14 +650,14 @@ describe('vigencia automática (RTO particular)', () => {
 		expect(vigenciaMarcada(app)).toBe('1a');
 	});
 
-	test('carga: solo en camioneta y camión particulares, y arranca sin tildar', () => {
+	test('carga: solo en auto, camioneta y camión particulares, y arranca sin tildar', () => {
 		const app = abrirApp();
 		const carga = () => app.querySelector('#carga');
-		for (const tipo of ['Auto', 'Minibus', 'Moto']) {
+		for (const tipo of ['Minibus', 'Moto']) {
 			elegir(app, tipo);
 			expect(carga()).toBeNull();
 		}
-		for (const tipo of ['Camioneta', 'Camion']) {
+		for (const tipo of ['Auto', 'Camioneta', 'Camion']) {
 			elegir(app, tipo);
 			expect(carga().checked).toBe(false);
 			fireEvent.click(carga()); // al pasar al otro tipo vuelve a quedar sin tildar
@@ -666,9 +666,9 @@ describe('vigencia automática (RTO particular)', () => {
 		expect(carga()).toBeNull();
 	});
 
-	test('carga: siempre 1 año, sin la opción de 2, aunque se haya elegido 2 a mano', async () => {
+	test.each(['Auto', 'Camioneta'])('carga (%s): siempre 1 año, aunque se haya elegido 2 a mano', async (tipo) => {
 		const app = abrirApp();
-		elegir(app, 'Camioneta');
+		elegir(app, tipo);
 		await cargarTxt(app, 'KMX-653.txt', 'KMX-653');
 		elegir(app, 'Apto');
 		elegir(app, '2a');
