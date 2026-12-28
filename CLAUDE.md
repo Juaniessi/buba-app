@@ -133,8 +133,9 @@ si no, Apto. Si el operador elige el resultado a mano, pasa a manual.
 
 **Vigencia**:
 - Particular: 2 años, o 1 año según la antigüedad.
-- Casilla "Carga" (solo particular, en camioneta y camión): **siempre 1 año,
-  nunca 2**, con cualquier antigüedad y aunque la patente no esté en la tabla.
+- Casilla "Carga" (solo particular, en auto, camioneta y camión; hay autos
+  de carga, sin asientos traseros): **siempre 1 año, nunca 2**, con
+  cualquier antigüedad y aunque la patente no esté en la tabla.
   Se tilda a mano y arranca sin tildar también en Camión (así lo eligió Juan
   el 28/12/2026): el .txt no dice si es de carga.
 - **Condicional particular que vuelve** (definido por Juan el 28/12/2026):
