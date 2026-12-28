@@ -5,7 +5,7 @@ repo, así que vale igual en cualquier PC. **Es la memoria del proyecto:** si
 algo cambia (una regla, una decisión, un pendiente), se actualiza acá en el
 mismo cambio, no en la memoria local de Claude, que queda en una sola PC.
 
-Última actualización: 22/12/2026.
+Última actualización: 28/12/2026.
 
 ---
 
@@ -133,6 +133,15 @@ si no, Apto. Si el operador elige el resultado a mano, pasa a manual.
 
 **Vigencia**:
 - Particular: 2 años, o 1 año según la antigüedad.
+- **Condicional particular que vuelve** (definido por Juan el 28/12/2026):
+  - Dentro de los 60 días corridos (el día 60 incluido): es segunda revisión
+    y, si sale Apto, la vigencia se cuenta desde la **primera**.
+  - Después de los 60 días: es una **revisión nueva**. Paga de nuevo y todo se
+    cuenta desde ese día (`PLAZO_CONDICIONAL` en `evaluaciones.js`).
+  - En transporte de pasajeros (15 días) no se definió qué pasa después del
+    plazo: la app no lo controla. Preguntar antes de tocarlo.
+- **Vencimiento en domingo o feriado**: la fecha **no se modifica**. Solo se
+  le avisa al cliente, en el pie del informe, que venga el día hábil anterior.
 - Casilla "Plataforma (Uber, Cabify, Maxim)": 1 año si es 0 km, 6 meses si
   no (se elige a mano).
 - Transporte de pasajeros: 3 meses hasta 10 años de antigüedad, 2 meses si

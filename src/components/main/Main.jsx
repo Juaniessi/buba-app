@@ -205,9 +205,10 @@ function Main() {
 
 	/**
 	 * Si el .txt es de una segunda revisión, la fecha de la primera (si no,
-	 * null). Ver fechaDePrimeraRevision en evaluaciones.js.
+	 * null). En particular, si pasaron más de 60 días es una revisión nueva y
+	 * también da null. Ver fechaDePrimeraRevision en evaluaciones.js.
 	 */
-	const primeraRevision = fechaDePrimeraRevision(txtRender);
+	const primeraRevision = fechaDePrimeraRevision(txtRender, rtoType.value);
 
 	/**
 	 * Desde cuándo se cuenta la vigencia (y el vencimiento): en una segunda

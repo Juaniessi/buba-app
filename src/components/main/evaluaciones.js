@@ -370,6 +370,13 @@ export function fechaDeInicio(datos) {
 }
 
 /**
+ * RTO particular: días corridos que tiene un Condicional para volver. Si
+ * vuelve después, es una revisión nueva: paga de nuevo y la vigencia se cuenta
+ * desde ese día (lo definió Juan el 28/12/2026).
+ */
+export const PLAZO_CONDICIONAL = 60;
+
+/**
  * Si el .txt es de una segunda revisión, devuelve la fecha de la primera.
  *
  * Cuando un vehículo vuelve después de un Condicional, se reutiliza el .txt
@@ -386,23 +393,31 @@ export function fechaDeInicio(datos) {
  * Limitación: si en la segunda revisión se vuelven a pasar todos los puestos,
  * no queda ninguna fecha vieja y no hay forma de saberlo desde el .txt.
  *
+ * En la RTO particular, además, la primera tiene que estar dentro de los 60
+ * días (PLAZO_CONDICIONAL): el día 60 todavía cuenta como segunda revisión; el
+ * 61 ya es una revisión nueva. En transporte de pasajeros no se controla el
+ * plazo, porque todavía no se definió qué pasa después de los 15 días.
+ *
  * @param {object|null} datos Los datos del .txt (txtRender).
+ * @param {string} rtoType 'particular' o 'traPas'.
  * @returns {Date|null} La fecha de la primera revisión, o null si no es una
  *   segunda revisión (o si no hay .txt).
  */
-export function fechaDePrimeraRevision(datos) {
+export function fechaDePrimeraRevision(datos, rtoType) {
 	const revision = fechaDeInicio(datos);
 	if (!esFechaValida(revision)) return null;
 
 	// Resguardo: una segunda revisión llega a los días de un Condicional, así
 	// que una fecha de más de un año antes no puede ser la de la primera (sería
 	// un dato raro del .txt, como la fecha vacía "1/1/0001"; ver textoAFecha).
-	const haceUnAño = new Date(revision.getFullYear() - 1, revision.getMonth(), revision.getDate());
+	const [año, mes, dia] = [revision.getFullYear(), revision.getMonth(), revision.getDate()];
+	const desde =
+		rtoType === 'particular' ? new Date(año, mes, dia - PLAZO_CONDICIONAL) : new Date(año - 1, mes, dia);
 	const fechas = Object.entries(datos.estadísticaDePuestos)
 		.filter(([campo]) => /^fechaDe(IngresoAlPuesto|SalidaDelPuesto)\d+$/.test(campo))
 		.map(([, fecha]) => fecha)
 		.filter(esFechaValida)
-		.filter((fecha) => fecha >= haceUnAño);
+		.filter((fecha) => fecha >= desde);
 	const masVieja = fechas.reduce((a, b) => (b < a ? b : a), revision);
 
 	return diaDe(masVieja) < diaDe(revision) ? masVieja : null;
@@ -447,7 +462,7 @@ export function calcularVencimiento(inicio, rtoType, resultado, vigencia) {
 	const sumarAños = (años) => vence.setFullYear(inicio.getFullYear() + años);
 
 	if (rtoType === 'particular') {
-		if (resultado === 'Condicional') sumarDias(60);
+		if (resultado === 'Condicional') sumarDias(PLAZO_CONDICIONAL);
 		if (resultado === 'Apto' && vigencia === '2a') sumarAños(2);
 		if (resultado === 'Apto' && vigencia === '1a') sumarAños(1);
 		if (resultado === 'Apto' && vigencia === '6m') sumarMeses(6);
