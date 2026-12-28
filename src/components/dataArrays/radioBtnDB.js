@@ -20,10 +20,12 @@
  *    selectValidity           vigencias de la RTO particular (según antigüedad)
  *    selectValidityPlataforma vigencias de la RTO particular de un vehículo de
  *                             plataforma (Uber, Cabify, Maxim)
+ *    selectValidityCarga      vigencia de la RTO particular de un vehículo de
+ *                             carga (siempre 1 año)
  *    selectValidityTra        vigencias de transporte de pasajeros
  *
  *  Ojo: los value se usan también como id de los botones en la página. Las
- *  tres listas de vigencias comparten algunos ('1a'), pero nunca se muestran
+ *  cuatro listas de vigencias comparten algunos ('1a'), pero nunca se muestran
  *  dos a la vez.
  *
  * =============================================================================
@@ -155,6 +157,15 @@ const radioGeneratorArray = {
 			value: '6m',
 			label: '6 M',
 			tooltip: 'Plataforma, no 0 km',
+		},
+	],
+	// RTO particular de un vehículo de carga: siempre 1 año, así que es la única
+	// opción (2 años no se puede elegir ni por error).
+	selectValidityCarga: [
+		{
+			value: '1a',
+			label: '1 A',
+			tooltip: 'Carga: siempre 1 año',
 		},
 	],
 	// Transporte de pasajeros: 3 meses hasta 10 años de antigüedad; 2 meses,

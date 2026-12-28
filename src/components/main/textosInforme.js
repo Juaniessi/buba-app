@@ -92,6 +92,9 @@ export const EJES = {
  * Moderado cambia en la RTO de transporte de pasajeros: la nueva inspección
  * es a los 15 días corridos y se paga el 50 % del valor de la revisión.
  * Las demás son iguales para los dos tipos de RTO.
+ *
+ * notaVencimiento: la fecha de vencimiento no se modifica aunque caiga domingo
+ * o feriado; solo se le avisa al cliente que venga el día hábil anterior.
  */
 export const REFERENCIAS = {
 	leve: 'Son defectos que no exigen una nueva inspección, pero que deberán subsanarse antes de la siguiente revisión.',
@@ -100,7 +103,7 @@ export const REFERENCIAS = {
 	moderadoTransporte:
 		'Exigen una nueva inspección dentro de los quince (15) días corridos a partir de la verificación, abonando el 50 % del valor de la revisión.',
 	notaVencimiento:
-		'(*) Si el vencimiento coincide con domingo o feriado, el mismo se traslada al día habil inmediato anterior.',
+		'(*) Si el vencimiento coincide con domingo o feriado, deberá presentarse el día hábil inmediato anterior.',
 	grave:
 		'Exigen una nueva inspección atento a la gravedad que registra la unidad. Repetirá el pago original. Esta calificación no permite la circulación del vehículo. Una vez reparada la unidad se someterá a la segunda inspección.',
 };

@@ -21,7 +21,7 @@ import Report from './Report';
 import { leerArchivoTxt } from '../txt-navegator/fileAnalizer.js';
 import { generarObservacionesAutomaticas } from './observacionesAutomaticas';
 import { resultadoSegunDefectos } from './observaciones';
-import { calcularVigenciaParticular, calcularVigenciaTransporte, vigenciaPlataforma } from './vigencia';
+import { calcularVigenciaParticular, calcularVigenciaTransporte, vigenciaCarga, vigenciaPlataforma } from './vigencia';
 import { fechaDeInicio, fechaDePrimeraRevision, formatearFecha } from './evaluaciones';
 
 /** Aviso que se muestra antes de regenerar las observaciones automáticas. */
@@ -99,6 +99,12 @@ const ESTADO_INICIAL = {
 	 * vigencia es 1 año si es 0 km o 6 meses si no, y se elige a mano.
 	 */
 	plataforma: false,
+	/**
+	 * RTO particular de un vehículo de carga (solo camioneta y camión): la
+	 * vigencia es siempre 1 año. Se tilda a mano, porque el .txt no dice si es
+	 * de carga. No puede estar tildada junto con plataforma.
+	 */
+	carga: false,
 
 	// --- Defecto que se está cargando ----------------------------------------
 	//  (se arma eligiendo severidad → grupo → sección → descripción, y se suma
@@ -179,6 +185,7 @@ function Main() {
 		selectValidity,
 		vigenciaAutomatica,
 		plataforma,
+		carga,
 		severidad,
 		grupo,
 		seccion,
@@ -205,9 +212,10 @@ function Main() {
 
 	/**
 	 * Si el .txt es de una segunda revisión, la fecha de la primera (si no,
-	 * null). Ver fechaDePrimeraRevision en evaluaciones.js.
+	 * null). En particular, si pasaron más de 60 días es una revisión nueva y
+	 * también da null. Ver fechaDePrimeraRevision en evaluaciones.js.
 	 */
-	const primeraRevision = fechaDePrimeraRevision(txtRender);
+	const primeraRevision = fechaDePrimeraRevision(txtRender, rtoType.value);
 
 	/**
 	 * Desde cuándo se cuenta la vigencia (y el vencimiento): en una segunda
@@ -223,12 +231,18 @@ function Main() {
 	/** Es una RTO particular de plataforma (la casilla solo vale en particular). */
 	const esPlataforma = rtoType.value === 'particular' && plataforma;
 
+	/** Tiene la casilla "Carga": RTO particular de camioneta o camión. */
+	const puedeSerCarga = rtoType.value === 'particular' && (tipo === 'Camioneta' || tipo === 'Camion');
+	const esCarga = puedeSerCarga && carga;
+
 	/** Las vigencias que se pueden elegir (ver radioBtnDB.js). */
 	const opcionesDeVigencia =
 		rtoType.value === 'traPas'
 			? radioGeneratorArray.selectValidityTra
 			: esPlataforma
 			? radioGeneratorArray.selectValidityPlataforma
+			: esCarga
+			? radioGeneratorArray.selectValidityCarga
 			: radioGeneratorArray.selectValidity;
 
 	/**
@@ -237,6 +251,7 @@ function Main() {
 	 * se mide al inicio de la vigencia.
 	 *   - Particular: 2 años de 3 a 7 años de antigüedad; 1 año, más de 7.
 	 *   - Plataforma: no se calcula; 1 año (0 km) o 6 meses, a mano.
+	 *   - Carga: siempre 1 año, sin mirar la patente.
 	 *   - Transporte de pasajeros: 3 meses hasta 10 años; 2 meses, más de 10.
 	 */
 	const infoVigencia = !txtRender
@@ -245,6 +260,8 @@ function Main() {
 		? calcularVigenciaTransporte(txtRender.header.patente, inicioVigencia)
 		: esPlataforma
 		? vigenciaPlataforma()
+		: esCarga
+		? vigenciaCarga()
 		: calcularVigenciaParticular(txtRender.header.patente, inicioVigencia);
 
 	/**
@@ -287,8 +304,8 @@ function Main() {
 	/**
 	 * Cambio de tipo de vehículo.
 	 *
-	 * - Vuelve motor, tamaño y tracción a sus valores iniciales (cada tipo usa
-	 *   uno distinto).
+	 * - Vuelve motor, tamaño, tracción y carga a sus valores iniciales (cada
+	 *   tipo usa los suyos).
 	 * - Si se pasa de moto a otro tipo, o al revés, borra el informe y los
 	 *   defectos: la moto tiene otro formato de informe y hay que volver a
 	 *   cargar el .txt.
@@ -304,6 +321,7 @@ function Main() {
 			engineType: ESTADO_INICIAL.engineType,
 			truckSize: ESTADO_INICIAL.truckSize,
 			transmisionType: ESTADO_INICIAL.transmisionType,
+			carga: ESTADO_INICIAL.carga,
 		};
 		if (tipo === 'Moto' || item.value === 'Moto') {
 			cambios.lista = [];
@@ -332,6 +350,20 @@ function Main() {
 					: radioGeneratorArray.selectValidity[1],
 		});
 	};
+
+	/**
+	 * Casillas "Plataforma" y "Carga": tildar una destilda la otra, y la
+	 * vigencia vuelve a automática. En carga queda elegido 1 año, la única
+	 * posible, para que ya esté marcado antes de cargar el .txt.
+	 */
+	const cambiarPlataforma = (tildada) =>
+		actualizar({ plataforma: tildada, vigenciaAutomatica: true, ...(tildada && { carga: false }) });
+	const cambiarCarga = (tildada) =>
+		actualizar({
+			carga: tildada,
+			vigenciaAutomatica: true,
+			...(tildada && { plataforma: false, selectValidity: radioGeneratorArray.selectValidityCarga[0] }),
+		});
 
 	// --- Defecto que se está cargando (los usa DefectList) ----------------------
 
@@ -584,8 +616,9 @@ function Main() {
 							  ))
 							: ''}
 					</div>
-					{/* Plataforma: en su propia fila, debajo de "Particular" y en verde
-					    más claro (solo con RTO particular; cambia las vigencias) */}
+					{/* Plataforma y Carga: en su propia fila, debajo de "Particular" y
+					    en verde más claro (solo con RTO particular; cambian las
+					    vigencias). Carga, solo en camioneta y camión. */}
 					{rtoType.value === 'particular' && (
 						<div className="engine-and-size-ctn">
 							<div className="engine-and-size plataforma-fila">
@@ -597,13 +630,27 @@ function Main() {
 										type="checkbox"
 										id="plataforma"
 										checked={plataforma}
-										onChange={(e) =>
-											actualizar({ plataforma: e.target.checked, vigenciaAutomatica: true })
-										}
+										onChange={(e) => cambiarPlataforma(e.target.checked)}
 									/>
 									Plataforma (Uber, Cabify, Maxim)
 								</label>
 							</div>
+							{puedeSerCarga && (
+								<div className="engine-and-size plataforma-fila">
+									<label
+										className="btn-inside plataforma-color"
+										htmlFor="carga"
+										title="Vehículo de carga: siempre 1 año, sin importar la antigüedad.">
+										<input
+											type="checkbox"
+											id="carga"
+											checked={carga}
+											onChange={(e) => cambiarCarga(e.target.checked)}
+										/>
+										Carga (siempre 1 año)
+									</label>
+								</div>
+							)}
 						</div>
 					)}
 
@@ -740,8 +787,8 @@ function Main() {
 						</label>
 					))}
 					{/* Automática: la vigencia sigue a la patente (no en plataforma,
-					    que siempre se elige a mano) */}
-					{!esPlataforma && (
+					    que siempre se elige a mano, ni en carga, que es siempre 1 año) */}
+					{!esPlataforma && !esCarga && (
 						<label className="btn-inside resultado-auto" htmlFor="vigencia-automatica">
 							<input
 								type="checkbox"

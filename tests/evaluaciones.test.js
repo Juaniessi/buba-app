@@ -291,7 +291,7 @@ describe('fechaDePrimeraRevision', () => {
 		procesarTextoTxt(readFileSync(new URL(`./fixtures/${nombre}`, import.meta.url), 'utf8'));
 
 	test('sin .txt, null', () => {
-		expect(fechaDePrimeraRevision(null)).toBeNull();
+		expect(fechaDePrimeraRevision(null, 'particular')).toBeNull();
 	});
 
 	test('un puesto con la fecha vacía (1/1/0001) no la convierte en segunda revisión', () => {
@@ -299,7 +299,7 @@ describe('fechaDePrimeraRevision', () => {
 		const datos = leer('AE991VN.txt');
 		expect(datos.estadísticaDePuestos.fechaDeIngresoAlPuesto1).toBeUndefined();
 		expect(formatearFecha(fechaDeInicio(datos))).toBe('26/11/2026');
-		expect(fechaDePrimeraRevision(datos)).toBeNull();
+		expect(fechaDePrimeraRevision(datos, 'particular')).toBeNull();
 	});
 
 	test('una fecha de más de un año antes no cuenta como primera revisión', () => {
@@ -309,20 +309,37 @@ describe('fechaDePrimeraRevision', () => {
 				fechaDeSalidaDelPuesto2: new Date(2026, 10, 26, 8, 46),
 			},
 		};
-		expect(fechaDePrimeraRevision(datos)).toBeNull();
+		expect(fechaDePrimeraRevision(datos, 'particular')).toBeNull();
 	});
 
 	test('primera revisión (todos los puestos el mismo día): null', () => {
-		expect(fechaDePrimeraRevision(leer('OMC542.txt'))).toBeNull();
-		expect(fechaDePrimeraRevision(leer('KMX-653.txt'))).toBeNull();
-		expect(fechaDePrimeraRevision(leer('VCW-112.txt'))).toBeNull();
+		expect(fechaDePrimeraRevision(leer('OMC542.txt'), 'particular')).toBeNull();
+		expect(fechaDePrimeraRevision(leer('KMX-653.txt'), 'particular')).toBeNull();
+		expect(fechaDePrimeraRevision(leer('VCW-112.txt'), 'particular')).toBeNull();
 	});
 
 	test('segunda revisión: el puesto que no se repitió conserva la fecha de la primera', () => {
 		// OMC542_2: puesto 1 del 6/11/2026; puestos 2 y 3 del 16/11/2026.
 		const datos = leer('OMC542_2.txt');
 		expect(formatearFecha(fechaDeInicio(datos))).toBe('16/11/2026');
-		expect(formatearFecha(fechaDePrimeraRevision(datos))).toBe('6/11/2026');
+		expect(formatearFecha(fechaDePrimeraRevision(datos, 'particular'))).toBe('6/11/2026');
+	});
+
+	test.each([
+		// Primera revisión el 10/3/2026: el día 60 es el 9/5/2026.
+		['particular', 'dentro del plazo', new Date(2026, 3, 20, 8, 0), '10/3/2026'],
+		['particular', 'el día 60 (el último)', new Date(2026, 4, 9, 8, 0), '10/3/2026'],
+		['particular', 'el día 61: revisión nueva', new Date(2026, 4, 10, 8, 0), ''],
+		// En transporte de pasajeros el plazo no se controla.
+		['traPas', 'el día 61', new Date(2026, 4, 10, 8, 0), '10/3/2026'],
+	])('plazo de 60 días: %s, %s', (rtoType, _caso, vuelve, esperado) => {
+		const datos = {
+			estadísticaDePuestos: {
+				fechaDeSalidaDelPuesto1: new Date(2026, 2, 10, 17, 0),
+				fechaDeSalidaDelPuesto2: vuelve,
+			},
+		};
+		expect(formatearFecha(fechaDePrimeraRevision(datos, rtoType))).toBe(esperado);
 	});
 
 	test('fechas inválidas o que faltan no cuentan', () => {
@@ -333,7 +350,7 @@ describe('fechaDePrimeraRevision', () => {
 				fechaDeSalidaDelPuesto2: new Date(2026, 10, 16, 11, 12),
 			},
 		};
-		expect(fechaDePrimeraRevision(datos)).toBeNull();
+		expect(fechaDePrimeraRevision(datos, 'particular')).toBeNull();
 	});
 });
 
