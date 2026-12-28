@@ -12,6 +12,8 @@
  *    - Más de 3 y hasta 7 años: 2 años de vigencia.
  *    - Más de 7 años: 1 año de vigencia.
  *
+ *  Los vehículos de carga tienen siempre 1 año, con cualquier antigüedad.
+ *
  *  La fecha de patentamiento sale de la patente (ver dataArrays/patentes.js).
  *  Como la tabla da fechas aproximadas, la patente se ubica en un rango
  *  ("entre enero de 2011 y enero de 2012"). Si todo el rango cae del mismo
@@ -40,7 +42,7 @@ const añosEntre = (desde, hasta) => (hasta - desde) / (365.25 * 24 * 60 * 60 * 
 /**
  * @typedef {object} ResultadoVigencia
  * @property {'automatica'|'menosDeTres'|'sinDatos'|'plataforma'} estado
- *   - automatica: se pudo calcular (ver `vigencia`).
+ *   - automatica: se pudo calcular, o es fija (carga) (ver `vigencia`).
  *   - menosDeTres: tiene hasta 3 años en la calle; se elige a mano.
  *   - sinDatos: no se puede calcular; se elige a mano.
  *   - plataforma: vehículo de plataforma; se elige a mano (ver vigenciaPlataforma).
@@ -176,5 +178,20 @@ export function vigenciaPlataforma() {
 		explicacion:
 			'Plataforma (Uber, Cabify, Maxim): 1 año si el vehículo es 0 km; 6 meses si no es 0 km. ' +
 			'Elegí la vigencia a mano.',
+	};
+}
+
+/**
+ * RTO particular de un vehículo de carga: siempre 1 año, nunca 2. No depende
+ * de la antigüedad, así que tampoco hace falta que la patente esté en la
+ * tabla (lo definió Juan el 28/12/2026).
+ *
+ * @returns {ResultadoVigencia}
+ */
+export function vigenciaCarga() {
+	return {
+		estado: 'automatica',
+		vigencia: '1a',
+		explicacion: 'Vehículo de carga: siempre 1 año, sin importar la antigüedad.',
 	};
 }

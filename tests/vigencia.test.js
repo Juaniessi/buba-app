@@ -9,6 +9,7 @@ import { fechaDePatentamiento } from '../src/components/dataArrays/patentes.js';
 import {
 	calcularVigenciaParticular,
 	calcularVigenciaTransporte,
+	vigenciaCarga,
 	vigenciaPlataforma,
 } from '../src/components/main/vigencia.js';
 
@@ -109,5 +110,11 @@ describe('vigenciaPlataforma', () => {
 		const r = vigenciaPlataforma();
 		expect(r).toMatchObject({ estado: 'plataforma', vigencia: null });
 		expect(r.explicacion).toContain('0 km');
+	});
+});
+
+describe('vigenciaCarga', () => {
+	test('siempre 1 año', () => {
+		expect(vigenciaCarga()).toMatchObject({ estado: 'automatica', vigencia: '1a' });
 	});
 });

@@ -650,6 +650,63 @@ describe('vigencia automática (RTO particular)', () => {
 		expect(vigenciaMarcada(app)).toBe('1a');
 	});
 
+	test('carga: solo en camioneta y camión particulares, y arranca sin tildar', () => {
+		const app = abrirApp();
+		const carga = () => app.querySelector('#carga');
+		for (const tipo of ['Auto', 'Minibus', 'Moto']) {
+			elegir(app, tipo);
+			expect(carga()).toBeNull();
+		}
+		for (const tipo of ['Camioneta', 'Camion']) {
+			elegir(app, tipo);
+			expect(carga().checked).toBe(false);
+			fireEvent.click(carga()); // al pasar al otro tipo vuelve a quedar sin tildar
+		}
+		elegir(app, 'traPas');
+		expect(carga()).toBeNull();
+	});
+
+	test('carga: siempre 1 año, sin la opción de 2, aunque se haya elegido 2 a mano', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camioneta');
+		await cargarTxt(app, 'KMX-653.txt', 'KMX-653');
+		elegir(app, 'Apto');
+		elegir(app, '2a');
+		expect(vence(app)).toBe('8/7/2024');
+
+		fireEvent.click(app.querySelector('#carga'));
+		expect(opciones(app)).toEqual(['1a']);
+		expect(vigenciaMarcada(app)).toBe('1a');
+		expect(vence(app)).toBe('8/7/2023');
+		expect(aviso(app).textContent).toContain('Vehículo de carga: siempre 1 año');
+
+		fireEvent.click(app.querySelector('#carga'));
+		expect(opciones(app)).toEqual(['2a', '1a']);
+	});
+
+	test('carga: 1 año también si la patente no está en la tabla', async () => {
+		const app = abrirApp();
+		elegir(app, 'Camion');
+		await cargarTxt(app, 'VCW-112.txt', 'VCW-112');
+		elegir(app, 'Apto');
+		expect(vence(app)).toBe(''); // sin la casilla, hay que elegirla a mano
+		fireEvent.click(app.querySelector('#carga'));
+		expect(vigenciaMarcada(app)).toBe('1a');
+		expect(vence(app)).not.toBe('');
+	});
+
+	test('carga y plataforma no pueden estar tildadas juntas', () => {
+		const app = abrirApp();
+		elegir(app, 'Camioneta');
+		const tildadas = () => ['plataforma', 'carga'].filter((id) => app.querySelector(`#${id}`).checked);
+		fireEvent.click(app.querySelector('#plataforma'));
+		expect(tildadas()).toEqual(['plataforma']);
+		fireEvent.click(app.querySelector('#carga'));
+		expect(tildadas()).toEqual(['carga']);
+		fireEvent.click(app.querySelector('#plataforma'));
+		expect(tildadas()).toEqual(['plataforma']);
+	});
+
 	test('sin resultado Apto, no hay aviso de vigencia', async () => {
 		const app = abrirApp();
 		await cargarTxt(app, 'KMX-653.txt', 'KMX-653'); // Condicional
